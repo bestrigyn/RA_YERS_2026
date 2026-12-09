@@ -180,6 +180,9 @@ footer{max-width:980px;margin:0 auto;padding:0 20px 60px;color:var(--mut);font-s
     <label>Год
       <select id="year"></select>
     </label>
+    <label class="wide">Свой прокси (необязательно, адрес Cloudflare Worker)
+      <input id="proxy" placeholder="https://ra-proxy.твойник.workers.dev" spellcheck="false">
+    </label>
     <label class="chk wide"><input type="checkbox" id="rem"> Запомнить ник и ключ на этом устройстве</label>
     <p class="hint wide">Ключ берётся на <a href="https://retroachievements.org/settings" target="_blank" rel="noopener">retroachievements.org/settings</a> (раздел Keys → Web API Key). Он уходит на RetroAchievements. Если прямой доступ из браузера закрыт, запросы идут через публичный прокси-сервис, тогда ключ видит и он. После просмотра ключ можно сменить в тех же настройках.</p>
     <button class="go" id="goBtn">Показать итоги</button>
@@ -203,7 +206,8 @@ const CFG = {
   burstCount: 15,       // сколько ачивок в окне = метка ВОР 95
   homebrewGames: 3,     // столько хомбрю-игр = укус
   homebrewShare: 0.15,  // или такая доля ачивок из хомбрю
-  boss: 'bestrigyn'
+  boss: 'bestrigyn',
+  proxy: ''             // можно вписать адрес своего Worker сюда, тогда поле на странице не нужно
 };
 const MEDIA = 'https://media.retroachievements.org';
 const MONTHS = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
@@ -227,6 +231,7 @@ const S = {};
     const a = JSON.parse(localStorage.getItem('ra_wrapped_auth') || 'null');
     if (a) { $('#me').value = a.me || ''; $('#key').value = a.key || ''; $('#rem').checked = true; }
   } catch (e) {}
+  try { $('#proxy').value = localStorage.getItem('ra_proxy') || CFG.proxy; } catch (e) { $('#proxy').value = CFG.proxy; }
   const q = new URLSearchParams(location.search);
   if (q.get('u')) $('#who').value = q.get('u');
   if (q.get('y') && [...sel.options].some(o => o.value === q.get('y'))) { sel.value = q.get('y'); $('#yrTitle').textContent = sel.value; }
@@ -245,34 +250,39 @@ const ROUTES = [
 ];
 let routeIdx = 0;
 try { routeIdx = Math.min(ROUTES.length - 1, +localStorage.getItem('ra_route') || 0); } catch (e) {}
+function getRoutes() {
+  if (!S.custom) return {list: ROUTES, start: routeIdx, direct: 0};
+  const base = S.custom.replace(/\/+$/, '');
+  return {list: [u => base + '/?url=' + encodeURIComponent(u), ...ROUTES], start: 0, direct: 1};
+}
 async function api(ep, p = {}) {
   const u = new URL(`https://retroachievements.org/API/${ep}.php`);
   u.searchParams.set('z', S.me);
   u.searchParams.set('y', S.key);
   for (const k in p) u.searchParams.set(k, p[k]);
   const target = u.toString();
-  const order = [routeIdx, ...ROUTES.map((_, i) => i).filter(i => i !== routeIdx)];
-  let last = null;
+  const R = getRoutes();
+  const order = [R.start, ...R.list.map((_, i) => i).filter(i => i !== R.start)];
   for (const i of order) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const r = await fetch(ROUTES[i](target));
-        if (r.status === 401 || (r.status === 403 && i === 0)) { const e = new Error('RA не принял ник или ключ. Проверь, что ключ скопирован целиком.'); e.fatal = true; throw e; }
+        const r = await fetch(R.list[i](target));
+        if (r.status === 401 || (r.status === 403 && i === R.direct)) { const e = new Error('RA не принял ник или ключ. Проверь, что ключ скопирован целиком.'); e.fatal = true; throw e; }
         if (r.status === 429) { await sleep(1500 * (attempt + 1)); continue; }
-        if (!r.ok) { last = new Error('Ответ ' + r.status); break; }
+        if (!r.ok) break;
         const j = await r.json();
-        if (i !== routeIdx) {
+        if (!S.custom && i !== routeIdx) {
           routeIdx = i; try { localStorage.setItem('ra_route', String(i)); } catch (e) {}
           if (i > 0 && !S.warned) { S.warned = true; toast(`<div class="em">🔀</div><div><small>Прямой доступ закрыт</small><b>Иду через прокси-сервис</b></div>`); }
         }
         return j;
       } catch (e) {
         if (e.fatal) throw e;
-        last = e; await sleep(350 + Math.random() * 300);
+        await sleep(350 + Math.random() * 300);
       }
     }
   }
-  throw new Error('Не получилось достучаться до RetroAchievements ни напрямую, ни через прокси. Если стоит блокировщик рекламы или VPN, отключи его для этой страницы и попробуй ещё раз.');
+  throw new Error('Не получилось достучаться до RetroAchievements ни напрямую, ни через прокси. Если стоит блокировщик рекламы или VPN, отключи его для этой страницы. Надёжнее всего завести свой прокси (поле «Свой прокси»).');
 }
 async function pool(items, n, fn) {
   const out = new Array(items.length); let i = 0;
@@ -288,6 +298,8 @@ function showErr(m) { const e = $('#err'); e.textContent = m; e.classList.remove
 async function run() {
   S.me = $('#me').value.trim(); S.key = $('#key').value.trim();
   S.target = $('#who').value.trim() || S.me; S.year = +$('#year').value;
+  S.custom = $('#proxy').value.trim() || CFG.proxy;
+  try { if (S.custom) localStorage.setItem('ra_proxy', S.custom); else localStorage.removeItem('ra_proxy'); } catch (e) {}
   $('#err').classList.remove('on');
   if (!S.me || !S.key) { showErr('Нужны твой ник и API-ключ. Они нужны, чтобы RA разрешил запросы.'); return; }
   try {
