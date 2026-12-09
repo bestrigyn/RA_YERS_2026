@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RA Итоги года</title>
+<meta name="description" content="Итоги года на RetroAchievements: ачивки, игры, жанры, метки ВОР 95 и укус bestrigyn. Вводишь свой API-ключ, всё считается в браузере.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏆</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1a1230; --panel:#251a45; --panel2:#2e2158; --line:#46357f;
+  --txt:#f1ecff; --mut:#a99fd3; --pink:#ff4f8b; --gold:#ffc94a; --teal:#3fe0c5; --blue:#6c8cff;
+  --px:'Press Start 2P',ui-monospace,monospace; --ui:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--ui);font-weight:500;line-height:1.5;min-height:100vh;overflow-x:hidden}
+#bg,#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0}#conf{z-index:60}
+main,header{position:relative;z-index:1}
+a{color:var(--teal)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- hero ---------- */
+.hero{max-width:980px;margin:0 auto;padding:56px 20px 24px}
+.hero h1{font-family:var(--px);font-size:clamp(26px,6vw,56px);line-height:1.25;letter-spacing:-1px;text-shadow:4px 4px 0 var(--pink),8px 8px 0 #000}
+.hero h1 .yr{color:var(--gold);display:inline-block;animation:bob 2.4s steps(4) infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.hero p.lead{margin-top:26px;max-width:620px;color:var(--mut);font-size:18px}
+.form{margin-top:28px;background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 #000;padding:20px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.form label{display:grid;gap:6px;font-weight:700;font-size:14px;color:var(--mut)}
+.form input,.form select{background:#150d2b;border:3px solid var(--line);padding:12px;min-height:48px;font-size:16px;color:var(--txt)}
+.form input:focus,.form select:focus{border-color:var(--gold);outline:none}
+.form .wide{grid-column:1/-1}
+.chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px;font-weight:500!important}
+.chk input{width:24px;height:24px;min-height:0;accent-color:var(--pink)}
+.go{grid-column:1/-1;background:var(--pink);border:3px solid #000;box-shadow:5px 5px 0 #000;padding:16px;font-family:var(--px);font-size:14px;cursor:pointer;color:#fff;transition:transform .1s,box-shadow .1s}
+.go:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 #000}
+.go:active{transform:translate(5px,5px);box-shadow:0 0 0 #000}
+.go[disabled]{opacity:.6;cursor:wait}
+.hint{font-size:13px;color:var(--mut)}
+.err{display:none;margin-top:14px;padding:14px 16px;background:#4a1330;border:3px solid var(--pink);font-weight:700}
+.err.on{display:block;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ---------- loader ---------- */
+#load{display:none;max-width:980px;margin:10px auto;padding:0 20px}
+#load.on{display:block}
+.loadbox{background:var(--panel);border:3px solid var(--line);padding:18px}
+.loadbox b{font-family:var(--px);font-size:12px;line-height:1.8}
+.meter{height:22px;margin-top:12px;background:#150d2b;border:3px solid var(--line);padding:2px}
+.meter i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--teal) 0 10px,#1fae98 10px 12px);transition:width .3s}
+
+/* ---------- results ---------- */
+#out{max-width:980px;margin:0 auto;padding:10px 20px 80px}
+section.blk{margin-top:34px}
+.blk>h2{font-family:var(--px);font-size:clamp(14px,2.6vw,20px);line-height:1.6;margin-bottom:6px}
+.blk>p.sub{color:var(--mut);margin-bottom:16px;max-width:640px}
+.panel{background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 #000;padding:20px}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+
+.who{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.who img{width:96px;height:96px;image-rendering:pixelated;border:4px solid var(--gold);box-shadow:5px 5px 0 #000;background:#000}
+.who h2{font-family:var(--px);font-size:clamp(16px,3.4vw,26px);margin-bottom:6px}
+.who span{color:var(--mut)}
+.tag{display:inline-block;margin:8px 8px 0 0;padding:6px 10px;border:2px solid var(--gold);color:var(--gold);font-weight:900;font-size:14px}
+
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:22px}
+.big .panel{padding:16px}
+.big b{display:block;font-family:var(--px);font-size:clamp(20px,3.4vw,30px);line-height:1.3;color:var(--gold)}
+.big span{color:var(--mut);font-size:14px}
+.big .panel:nth-child(2) b{color:var(--teal)}
+.big .panel:nth-child(3) b{color:var(--pink)}
+.big .panel:nth-child(5) b{color:var(--blue)}
+
+/* verdicts */
+.verd{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.verd .panel{position:relative;overflow:hidden;min-height:260px}
+.verd h3{font-family:var(--px);font-size:15px;line-height:1.7;margin:12px 0 10px}
+.verd p{color:var(--mut)}
+.stamp{display:inline-block;font-family:var(--px);font-size:22px;color:var(--pink);border:5px solid var(--pink);padding:10px 14px;transform:rotate(-8deg) scale(3);opacity:0;transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .2s}
+.in .stamp{transform:rotate(-8deg) scale(1);opacity:1;transition-delay:.5s}
+.stamp.ok{color:var(--teal);border-color:var(--teal)}
+.fang{font-size:58px;display:inline-block;transform-origin:50% 100%}
+.in .fang{animation:chomp .5s .6s 3 steps(2)}
+@keyframes chomp{50%{transform:scaleY(.6) rotate(-10deg)}}
+.mini{margin-top:12px;font-size:14px;color:var(--txt)}
+.mini li{margin-left:18px}
+
+/* bars */
+.bars{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:12px;align-items:center;font-size:15px}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.row img{width:28px;height:28px;image-rendering:pixelated;border:2px solid #000}
+.bar{height:20px;background:#150d2b;border:2px solid var(--line)}
+.bar>i{display:block;height:100%;width:0;background:var(--c,var(--teal));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.in .bar>i{width:var(--w)}
+.row em{font-style:normal;font-weight:900;color:var(--gold);min-width:42px;text-align:right}
+
+.cols{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:10px}
+.cols .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mut);gap:6px}
+.cols .c i{display:block;width:100%;height:0;background:var(--c,var(--pink));border:2px solid #000;transition:height 1s cubic-bezier(.2,1.3,.4,1);transition-delay:calc(var(--i)*50ms);min-height:0}
+.in .cols .c i{height:var(--h)}
+.cols .c.top i{background:var(--gold)}
+.cols .c b{color:var(--txt);font-size:12px}
+.two{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+
+svg{max-width:100%;display:block}
+.line{fill:none;stroke:var(--teal);stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.2s ease-out}
+.in .line{stroke-dashoffset:0}
+.area{fill:url(#ag);opacity:0;transition:opacity 1.5s 1s}
+.in .area{opacity:1}
+
+.donutwrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.donut{width:200px;height:200px;flex:none}
+.seg{fill:none;stroke-width:6;stroke-dasharray:0 100;transition:stroke-dasharray 1.4s ease-out}
+.in .seg{stroke-dasharray:var(--d) 100}
+.legend{display:grid;gap:6px;font-size:14px;flex:1;min-width:180px}
+.legend span{display:flex;gap:8px;align-items:center}
+.legend i{width:14px;height:14px;border:2px solid #000;flex:none}
+
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto;padding-bottom:6px}
+.cal i{width:14px;height:14px;background:#150d2b;border:1px solid #0000;opacity:0;transform:scale(.3)}
+.in .cal i{opacity:1;transform:none;transition:opacity .3s,transform .3s;transition-delay:calc(var(--k)*6ms)}
+.cal i.l1{background:#2e5a58}.cal i.l2{background:#2a9d8a}.cal i.l3{background:var(--teal)}.cal i.l4{background:var(--gold)}
+.facts{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:14px}
+.facts div{font-size:14px;color:var(--mut)}.facts b{display:block;font-size:20px;color:var(--txt);font-family:var(--ui);font-weight:900}
+
+.rare{display:grid;gap:14px}
+.rare .it{display:flex;gap:14px;align-items:center}
+.rare img{width:64px;height:64px;image-rendering:pixelated;border:3px solid var(--gold);box-shadow:3px 3px 0 #000;flex:none}
+.rare b{display:block}.rare small{color:var(--mut);display:block}
+
+.note{margin-top:12px;padding:12px 14px;border:2px dashed var(--line);color:var(--mut);font-size:14px}
+footer{max-width:980px;margin:0 auto;padding:0 20px 60px;color:var(--mut);font-size:13px;position:relative;z-index:1}
+
+/* toast popups, как в RetroAchievements */
+#toasts{position:fixed;right:16px;bottom:16px;z-index:70;display:grid;gap:10px;width:min(340px,calc(100vw - 32px))}
+.toast{display:flex;gap:12px;align-items:center;background:#0e0820;border:3px solid var(--gold);box-shadow:5px 5px 0 #000;padding:10px 12px;animation:fly .5s cubic-bezier(.2,1.4,.4,1) both}
+.toast.out{animation:flyout .4s ease-in both}
+.toast img{width:52px;height:52px;image-rendering:pixelated;border:2px solid #000;flex:none}
+.toast .em{font-size:34px;width:52px;text-align:center;flex:none}
+.toast b{display:block;font-size:14px;line-height:1.3}
+.toast small{color:var(--gold);font-weight:900;display:block;font-size:12px}
+@keyframes fly{from{transform:translateX(120%) rotate(6deg);opacity:0}}
+@keyframes flyout{to{transform:translateX(120%);opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+  .stamp{opacity:1;transform:rotate(-8deg)}
+}
+@media (max-width:520px){.row{grid-template-columns:90px 1fr auto}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="conf" aria-hidden="true"></canvas>
+<div id="toasts" aria-live="polite"></div>
+
+<header class="hero">
+  <h1>RA Итоги<br>года <span class="yr" id="yrTitle">2026</span></h1>
+  <p class="lead">Все ачивки, игры, жанры, хомбрю и один очень подозрительный рекорд скорости. Вводишь свой API-ключ, сайт сам всё считает в твоём браузере.</p>
+
+  <div class="form" id="form">
+    <label>Твой ник на RA
+      <input id="me" autocomplete="username" placeholder="например, bestrigyn" spellcheck="false">
+    </label>
+    <label>Твой API-ключ
+      <input id="key" type="password" autocomplete="off" placeholder="Web API Key" spellcheck="false">
+    </label>
+    <label>Чьи итоги смотреть (необязательно)
+      <input id="who" placeholder="пусто = твои" spellcheck="false">
+    </label>
+    <label>Год
+      <select id="year"></select>
+    </label>
+    <label class="chk wide"><input type="checkbox" id="rem"> Запомнить ник и ключ на этом устройстве</label>
+    <p class="hint wide">Ключ берётся на <a href="https://retroachievements.org/settings" target="_blank" rel="noopener">retroachievements.org/settings</a> (раздел Keys → Web API Key). Он уходит только на сайт RetroAchievements, больше никуда.</p>
+    <button class="go" id="goBtn">Показать итоги</button>
+  </div>
+  <div class="err" id="err" role="alert"></div>
+</header>
+
+<div id="load"><div class="loadbox"><b id="loadTxt">Загрузка…</b><div class="meter"><i id="meter"></i></div></div></div>
+
+<main id="out"></main>
+
+<footer>
+  Данные: RetroAchievements Web API. Сайт не связан с RetroAchievements. Метка «ВОР 95» шуточная, это не обвинение.
+</footer>
+
+<script>
+'use strict';
+/* ====================== настройки ====================== */
+const CFG = {
+  burstWindowMin: 15,   // окно для «быстрых ачивок», минут
+  burstCount: 15,       // сколько ачивок в окне = метка ВОР 95
+  homebrewGames: 3,     // столько хомбрю-игр = укус
+  homebrewShare: 0.15,  // или такая доля ачивок из хомбрю
+  boss: 'bestrigyn'
+};
+const MEDIA = 'https://media.retroachievements.org';
+const MONTHS = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const DAYS = ['пн','вт','ср','чт','пт','сб','вс'];
+const COLORS = ['#ff4f8b','#3fe0c5','#ffc94a','#6c8cff','#c78bff','#ff9a56','#7be86a','#58c7ff'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('ru');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cleanTitle = t => String(t||'').replace(/~[^~]+~\s*/g, '').trim();
+const S = {};
+
+/* ====================== старт ====================== */
+(function init(){
+  const now = new Date().getFullYear();
+  const sel = $('#year');
+  for (let y = now; y >= 2012; y--) sel.insertAdjacentHTML('beforeend', `<option>${y}</option>`);
+  sel.addEventListener('change', () => $('#yrTitle').textContent = sel.value);
+  $('#yrTitle').textContent = sel.value;
+  try {
+    const a = JSON.parse(localStorage.getItem('ra_wrapped_auth') || 'null');
+    if (a) { $('#me').value = a.me || ''; $('#key').value = a.key || ''; $('#rem').checked = true; }
+  } catch (e) {}
+  const q = new URLSearchParams(location.search);
+  if (q.get('u')) $('#who').value = q.get('u');
+  if (q.get('y') && [...sel.options].some(o => o.value === q.get('y'))) { sel.value = q.get('y'); $('#yrTitle').textContent = sel.value; }
+  $('#goBtn').addEventListener('click', run);
+  $('#form').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+  startBg();
+})();
+
+/* ====================== API ====================== */
+async function api(ep, p = {}) {
+  const u = new URL(`https://retroachievements.org/API/${ep}.php`);
+  u.searchParams.set('z', S.me);
+  u.searchParams.set('y', S.key);
+  for (const k in p) u.searchParams.set(k, p[k]);
+  let r;
+  try { r = await fetch(u); }
+  catch (e) { throw new Error('Не получилось достучаться до RetroAchievements. Проверь интернет или попробуй позже.'); }
+  if (r.status === 401 || r.status === 403) throw new Error('RA не принял ник или ключ. Проверь, что ключ скопирован целиком.');
+  if (r.status === 429) throw new Error('RA просит подождать: слишком много запросов. Попробуй через минуту.');
+  if (!r.ok) throw new Error('RA ответил ошибкой ' + r.status);
+  return r.json();
+}
+async function pool(items, n, fn) {
+  const out = new Array(items.length); let i = 0;
+  await Promise.all(Array.from({length: Math.min(n, items.length)}, async () => {
+    while (i < items.length) { const k = i++; out[k] = await fn(items[k], k); }
+  }));
+  return out;
+}
+const setP = (txt, pct) => { $('#loadTxt').textContent = txt; $('#meter').style.width = Math.round(pct * 100) + '%'; };
+function showErr(m) { const e = $('#err'); e.textContent = m; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
+
+/* ====================== запуск ====================== */
+async function run() {
+  S.me = $('#me').value.trim(); S.key = $('#key').value.trim();
+  S.target = $('#who').value.trim() || S.me; S.year = +$('#year').value;
+  $('#err').classList.remove('on');
+  if (!S.me || !S.key) { showErr('Нужны твой ник и API-ключ. Они нужны, чтобы RA разрешил запросы.'); return; }
+  try {
+    if ($('#rem').checked) localStorage.setItem('ra_wrapped_auth', JSON.stringify({me: S.me, key: S.key}));
+    else localStorage.removeItem('ra_wrapped_auth');
+  } catch (e) {}
+  $('#goBtn').disabled = true; $('#load').classList.add('on'); $('#out').innerHTML = '';
+  try {
+    setP('Ищу игрока…', 0.03);
+    const prof = await api('API_GetUserProfile', {u: S.target});
+    if (!prof || !prof.User) throw new Error('Игрок «' + S.target + '» не найден. Проверь ник.');
+
+    const now = Date.now() / 1000, jobs = [];
+    for (let m = 0; m < 12; m++) {
+      const f = Date.UTC(S.year, m, 1) / 1000, t = Date.UTC(S.year, m + 1, 1) / 1000 - 1;
+      if (f > now) break; jobs.push({f, t});
+    }
+    let done = 0;
+    const chunks = await pool(jobs, 3, async j => {
+      const r = await api('API_GetAchievementsEarnedBetween', {u: prof.User, f: j.f, t: j.t});
+      setP(`Считаю ачивки… ${++done}/${jobs.length}`, 0.05 + 0.4 * done / jobs.length);
+      return Array.isArray(r) ? r : [];
+    });
+    const map = new Map();
+    chunks.flat().forEach(a => {
+      const o = map.get(a.AchievementID);
+      if (!o || (+a.HardcoreMode === 1 && +o.HardcoreMode !== 1)) map.set(a.AchievementID, a);
+    });
+    const ach = [...map.values()].map(a => {
+      const s = String(a.Date); a.ts = Date.parse(s.includes('T') ? s : s.replace(' ', 'T') + 'Z'); a.hc = +a.HardcoreMode === 1; return a;
+    }).filter(a => !isNaN(a.ts)).sort((a, b) => a.ts - b.ts);
+
+    const games = new Map();
+    ach.forEach(a => {
+      let g = games.get(a.GameID);
+      if (!g) games.set(a.GameID, g = {id: a.GameID, title: a.GameTitle, icon: a.GameIcon, console: a.ConsoleName, n: 0, pts: 0, genre: null});
+      g.n++; g.pts += +a.Points || 0;
+    });
+
+    // жанры
+    let cache = {}; try { cache = JSON.parse(localStorage.getItem('ra_genre_cache') || '{}'); } catch (e) {}
+    const list = [...games.values()]; let gd = 0;
+    await pool(list, 4, async g => {
+      if (cache[g.id] !== undefined) g.genre = cache[g.id];
+      else {
+        try { const r = await api('API_GetGame', {i: g.id}); g.genre = (r && r.Genre) || ''; cache[g.id] = g.genre; }
+        catch (e) { g.genre = ''; }
+      }
+      setP(`Узнаю жанры игр… ${++gd}/${list.length}`, 0.45 + 0.4 * gd / Math.max(1, list.length));
+    });
+    try { localStorage.setItem('ra_genre_cache', JSON.stringify(cache)); } catch (e) {}
+
+    setP('Собираю награды…', 0.88);
+    let awards = [];
+    try { const r = await api('API_GetUserAwards', {u: prof.User}); awards = (r && r.VisibleUserAwards) || []; } catch (e) {}
+
+    setP('Смотрю друзей…', 0.94);
+    let friends = null;
+    if (prof.User.toLowerCase() === S.me.toLowerCase()) {
+      try {
+        const a = await api('API_GetUsersIFollow', {c: 500, o: 0});
+        let b = null; try { b = await api('API_GetUsersFollowingMe', {c: 500, o: 0}); } catch (e) {}
+        const mine = (a && a.Results) || [];
+        friends = {following: (a && a.Total) ?? mine.length, followers: b ? (b.Total ?? (b.Results || []).length) : null,
+                   mutual: mine.filter(x => x.IsFollowingMe).length};
+      } catch (e) {}
+    }
+    setP('Готово!', 1);
+    render(prof, ach, [...games.values()], awards, friends);
+  } catch (e) {
+    showErr(e.message || String(e));
+  } finally {
+    $('#goBtn').disabled = false; setTimeout(() => $('#load').classList.remove('on'), 500);
+  }
+}
+
+/* ====================== подсчёты ====================== */
+function analyze(ach, games, awards) {
+  const R = {total: ach.length};
+  R.hc = ach.filter(a => a.hc).length;
+  R.pts = ach.reduce((s, a) => s + (+a.Points || 0), 0);
+  R.true = ach.reduce((s, a) => s + (+a.TrueRatio || 0), 0);
+
+  R.months = Array(12).fill(0);
+  R.hours = Array(24).fill(0);
+  R.wd = Array(7).fill(0);
+  const days = new Map();
+  ach.forEach(a => {
+    const d = new Date(a.ts);
+    R.months[d.getMonth()]++; R.hours[d.getHours()]++; R.wd[(d.getDay() + 6) % 7]++;
+    const k = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+    days.set(k, (days.get(k) || 0) + 1);
+  });
+  R.days = days;
+  let best = ['', 0]; days.forEach((v, k) => { if (v > best[1]) best = [k, v]; });
+  R.bestDay = best;
+  const keys = [...days.keys()].map(k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m, d) / 864e5; }).sort((a, b) => a - b);
+  let streak = 0, cur = 0;
+  keys.forEach((k, i) => { cur = (i && k === keys[i - 1] + 1) ? cur + 1 : 1; streak = Math.max(streak, cur); });
+  R.streak = streak; R.activeDays = days.size;
+
+  // самое быстрое окно ачивок
+  const W = CFG.burstWindowMin * 60000; let bi = 0, bj = 0, bn = 0, i = 0;
+  for (let j = 0; j < ach.length; j++) {
+    while (ach[j].ts - ach[i].ts > W) i++;
+    if (j - i + 1 > bn) { bn = j - i + 1; bi = i; bj = j; }
+  }
+  R.burst = {n: bn, flagged: bn >= CFG.burstCount};
+  if (bn) {
+    const cnt = {}; for (let k = bi; k <= bj; k++) cnt[ach[k].GameTitle] = (cnt[ach[k].GameTitle] || 0) + 1;
+    R.burst.game = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0];
+    R.burst.min = Math.max(1, Math.round((ach[bj].ts - ach[bi].ts) / 60000));
+    R.burst.at = ach[bi].ts;
+  }
+
+  // консоли и жанры
+  const con = {}, gen = {};
+  games.forEach(g => {
+    con[g.console] = (con[g.console] || 0) + g.n;
+    String(g.genre || 'Без жанра').split(',').map(s => s.trim()).filter(Boolean).forEach(x => gen[x] = (gen[x] || 0) + g.n);
+  });
+  if (!Object.keys(gen).length) gen['Без жанра'] = ach.length;
+  R.con = Object.entries(con).sort((a, b) => b[1] - a[1]);
+  R.gen = Object.entries(gen).sort((a, b) => b[1] - a[1]);
+  R.topGames = [...games].sort((a, b) => b.n - a.n).slice(0, 8);
+
+  // хомбрю
+  R.hb = games.filter(g => /~homebrew~/i.test(g.title)).sort((a, b) => b.n - a.n);
+  R.hbAch = R.hb.reduce((s, g) => s + g.n, 0);
+  R.hbShare = ach.length ? R.hbAch / ach.length : 0;
+  R.hacks = games.filter(g => /~hack~/i.test(g.title)).length;
+  R.bitten = R.hb.length >= CFG.homebrewGames || R.hbShare >= CFG.homebrewShare;
+
+  // редкие
+  R.rare = ach.filter(a => +a.Points > 0 && +a.TrueRatio > 0)
+    .map(a => ({a, r: a.TrueRatio / a.Points})).sort((x, y) => y.r - x.r).slice(0, 3);
+
+  // награды за год
+  const inYear = awards.filter(w => new Date(String(w.AwardedAt).replace(' ', 'T') + (String(w.AwardedAt).includes('Z') ? '' : 'Z')).getFullYear() === S.year);
+  R.mastered = inYear.filter(w => w.AwardType === 'Mastery/Completion' && +w.AwardDataExtra === 1).length;
+  R.beaten = inYear.filter(w => w.AwardType === 'Game Beaten' && +w.AwardDataExtra === 1).length;
+
+  const night = (R.hours.slice(0, 6).reduce((a, b) => a + b, 0)) / Math.max(1, ach.length);
+  const morn = (R.hours.slice(6, 12).reduce((a, b) => a + b, 0)) / Math.max(1, ach.length);
+  const eve = (R.hours.slice(18).reduce((a, b) => a + b, 0)) / Math.max(1, ach.length);
+  R.chrono = night > .25 ? ['Сова', 'Больше четверти ачивок упало с полуночи до шести утра.']
+           : morn > .3 ? ['Жаворонок', 'Почти треть ачивок собрана до полудня.']
+           : eve > .4 ? ['Вечерний игрок', 'Основная охота идёт после шести вечера.']
+           : ['Дневной игрок', 'Ачивки ровно разбросаны по дню.'];
+  return R;
+}
+
+/* ====================== отрисовка ====================== */
+function bars(items, max, colorFn, imgFn) {
+  return `<div class="bars">` + items.map(([name, v, extra], i) =>
+    `<div class="row"><span class="nm" title="${esc(name)}">${imgFn ? imgFn(i) : ''}${esc(name)}</span>
+     <div class="bar"><i style="--w:${Math.max(3, v / max * 100)}%;--c:${colorFn(i)};transition-delay:${i * 90}ms"></i></div>
+     <em>${fmt(v)}</em></div>`).join('') + `</div>`;
+}
+function cols(vals, labels, color) {
+  const max = Math.max(1, ...vals), top = vals.indexOf(Math.max(...vals));
+  return `<div class="cols">` + vals.map((v, i) =>
+    `<div class="c ${i === top && v ? 'top' : ''}" style="--c:${color}"><b>${v || ''}</b><i style="--h:${v / max * 78}%;--i:${i}"></i><span>${labels[i]}</span></div>`).join('') + `</div>`;
+}
+function donut(entries) {
+  const tot = entries.reduce((s, e) => s + e[1], 0) || 1; let acc = 0;
+  const segs = entries.map(([n, v], i) => {
+    const d = v / tot * 100;
+    const s = `<circle class="seg" cx="21" cy="21" r="15.9155" stroke="${COLORS[i % COLORS.length]}" style="--d:${Math.max(0, d - 0.6).toFixed(2)};transition-delay:${i * 150}ms" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 21 21)"/>`;
+    acc += d; return s;
+  }).join('');
+  return `<div class="donutwrap"><svg class="donut" viewBox="0 0 42 42" role="img" aria-label="Консоли">
+    <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#150d2b" stroke-width="6"/>${segs}</svg>
+    <div class="legend">${entries.map(([n, v], i) => `<span><i style="background:${COLORS[i % COLORS.length]}"></i>${esc(n)} <b>${Math.round(v / tot * 100)}%</b></span>`).join('')}</div></div>`;
+}
+function lineChart(ach) {
+  const y = S.year, start = Date.UTC(y, 0, 1), N = (Date.UTC(y + 1, 0, 1) - start) / 864e5;
+  const per = Array(N).fill(0);
+  ach.forEach(a => { const d = Math.floor((new Date(a.ts).setHours(0, 0, 0, 0) - new Date(y, 0, 1).getTime()) / 864e5 + .5); if (d >= 0 && d < N) per[d]++; });
+  let c = 0; const cum = per.map(v => c += v), max = Math.max(1, c);
+  const pts = cum.map((v, i) => [i / (N - 1) * 600, 190 - v / max * 170]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 600 200" role="img" aria-label="Ачивки нарастающим итогом">
+    <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fe0c5" stop-opacity=".5"/><stop offset="1" stop-color="#3fe0c5" stop-opacity="0"/></linearGradient></defs>
+    <path class="area" d="${d} L600 190 L0 190 Z"/>
+    <path class="line" pathLength="1" d="${d}"/>
+    <text x="4" y="14" fill="#a99fd3" font-size="12">${fmt(max)}</text>
+    <text x="4" y="198" fill="#a99fd3" font-size="11">янв</text><text x="572" y="198" fill="#a99fd3" font-size="11">дек</text></svg>`;
+}
+function calendar(R) {
+  const y = S.year, first = new Date(y, 0, 1), off = (first.getDay() + 6) % 7;
+  const N = (new Date(y + 1, 0, 1) - first) / 864e5 | 0;
+  let h = '';
+  for (let i = 0; i < off; i++) h += '<i style="visibility:hidden"></i>';
+  for (let i = 0; i < Math.round(N); i++) {
+    const d = new Date(y, 0, 1 + i), v = R.days.get(d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate()) || 0;
+    const l = !v ? '' : v <= 2 ? 'l1' : v <= 5 ? 'l2' : v <= 12 ? 'l3' : 'l4';
+    h += `<i class="${l}" style="--k:${Math.floor((i + off) / 7)}" title="${d.toLocaleDateString('ru')}: ${v}"></i>`;
+  }
+  return `<div class="cal">${h}</div>`;
+}
+const imgIcon = p => p ? MEDIA + p : '';
+
+function render(prof, ach, games, awards, friends) {
+  const out = $('#out');
+  if (!ach.length) {
+    out.innerHTML = `<section class="blk"><div class="panel rv"><h2>Пусто</h2><p class="sub">У ${esc(prof.User)} нет ачивок за ${S.year} год. Выбери другой год.</p></div></section>`;
+    observe(); return;
+  }
+  const R = analyze(ach, games, awards);
+  const isBoss = prof.User.toLowerCase() === CFG.boss;
+  const own = prof.User.toLowerCase() === S.me.toLowerCase();
+  const avatar = prof.UserPic ? MEDIA + prof.UserPic : '';
+  const dayStr = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m, d).toLocaleDateString('ru', {day: 'numeric', month: 'long'}); };
+
+  // --- вердикты ---
+  const vor = R.burst.flagged
+    ? `<span class="stamp">ВОР 95</span>
+       <h3>Метка поставлена</h3>
+       <p>${R.burst.n} ачивок за ${R.burst.min} мин в «${esc(cleanTitle(R.burst.game))}», ${new Date(R.burst.at).toLocaleDateString('ru', {day: 'numeric', month: 'long'})}. Так быстро собирают либо очень хорошо знающие игру, либо вор 95.</p>
+       <p class="mini">Порог: ${CFG.burstCount}+ ачивок за ${CFG.burstWindowMin} минут. Это шутка, не обвинение.</p>`
+    : `<span class="stamp ok">ЧИСТО</span>
+       <h3>Метки ВОР 95 нет</h3>
+       <p>Самый быстрый рывок: ${R.burst.n} ачивок за ${CFG.burstWindowMin} минут. До метки не дотянул (нужно ${CFG.burstCount}).</p>`;
+
+  let hbBlock;
+  const hbList = R.hb.slice(0, 3).map(g => `<li>${esc(cleanTitle(g.title))}: ${g.n}</li>`).join('');
+  if (isBoss) hbBlock = `<div class="fang">🎮</div><h3>Стиль игр bestrigyn</h3>
+      <p>Это аккаунт самого bestrigyn. Хомбрю тут не болезнь, а стиль: ${R.hb.length} игр и ${fmt(R.hbAch)} ачивок (${Math.round(R.hbShare * 100)}%).</p><ul class="mini">${hbList}</ul>`;
+  else if (R.bitten) hbBlock = `<div class="fang">🧛</div><h3>${own ? 'Тебя' : esc(prof.User) + ' —'} укусил bestrigyn</h3>
+      <p>Хомбрю-игр: ${R.hb.length}, ачивок оттуда: ${fmt(R.hbAch)} (${Math.round(R.hbShare * 100)}% от всех). Заражение зашло глубоко.</p><ul class="mini">${hbList}</ul>`;
+  else hbBlock = `<div class="fang">🛡️</div><h3>Иммунитет к bestrigyn</h3>
+      <p>Хомбрю-игр: ${R.hb.length}. Для укуса нужно ${CFG.homebrewGames}+ игр или ${Math.round(CFG.homebrewShare * 100)}% ачивок. Пока держишься.</p>`;
+
+  const friendsBlock = friends
+    ? `<div class="big"><div class="panel"><b data-count="${friends.following}">0</b><span>на кого подписан</span></div>
+       ${friends.followers !== null ? `<div class="panel"><b data-count="${friends.followers}">0</b><span>подписчиков</span></div>` : ''}
+       <div class="panel"><b data-count="${friends.mutual}">0</b><span>взаимных друзей</span></div></div>`
+    : `<div class="note">Друзей RA показывает только владельцу ключа. Чтобы увидеть эту часть, смотри итоги по своему нику.</div>`;
+
+  out.innerHTML = `
+  <section class="blk rv"><div class="panel who">
+    ${avatar ? `<img src="${avatar}" alt="">` : ''}
+    <div><h2>${esc(prof.User)}</h2><span>на RA с ${esc(String(prof.MemberSince || '').slice(0, 10))}</span><br>
+      <span class="tag">${esc(R.chrono[0])}</span><span class="tag">${R.activeDays} дней с ачивками</span><span class="tag">серия ${R.streak} дн.</span>
+      <p class="hint" style="margin-top:8px">${esc(R.chrono[1])}</p></div></div>
+    <div class="big">
+      <div class="panel"><b data-count="${R.total}">0</b><span>ачивок за ${S.year}</span></div>
+      <div class="panel"><b data-count="${R.pts}">0</b><span>очков (hardcore ${Math.round(R.hc / R.total * 100)}%)</span></div>
+      <div class="panel"><b data-count="${games.length}">0</b><span>игр тронуто</span></div>
+      <div class="panel"><b data-count="${R.true}">0</b><span>true points</span></div>
+      <div class="panel"><b data-count="${R.mastered + R.beaten}">0</b><span>${R.mastered} мастерств и ${R.beaten} прохождений</span></div>
+    </div></section>
+
+  <section class="blk rv"><h2>Вердикты</h2><p class="sub">Два главных локальных мема года.</p>
+    <div class="verd"><div class="panel">${vor}</div><div class="panel">${hbBlock}</div></div></section>
+
+  <section class="blk rv"><h2>Как шёл год</h2><p class="sub">Ачивки нарастающим итогом и по месяцам.</p>
+    <div class="panel">${lineChart(ach)}</div>
+    <div class="panel" style="margin-top:20px">${cols(R.months, MONTHS, 'var(--pink)')}</div></section>
+
+  <section class="blk rv"><h2>Календарь</h2><p class="sub">Каждая клетка — день. Чем ярче, тем больше ачивок.</p>
+    <div class="panel">${calendar(R)}
+    <div class="facts"><div><b>${dayStr(R.bestDay[0])}</b>самый жирный день: ${R.bestDay[1]}</div>
+    <div><b>${R.streak} дн.</b>самая длинная серия</div><div><b>${R.activeDays}</b>дней с ачивками</div></div></div></section>
+
+  <section class="blk rv"><h2>Когда ты играешь</h2><p class="sub">Время по часам твоего браузера.</p>
+    <div class="two"><div class="panel">${cols(R.hours, R.hours.map((_, i) => i % 3 === 0 ? i : ''), 'var(--teal)')}</div>
+    <div class="panel">${cols(R.wd, DAYS, 'var(--blue)')}</div></div></section>
+
+  <section class="blk rv"><h2>Консоли и жанры</h2><p class="sub">Где сидишь и во что играешь.</p>
+    <div class="two"><div class="panel">${donut(R.con.slice(0, 7))}</div>
+    <div class="panel">${bars(R.gen.slice(0, 8).map(([n, v]) => [n, v]), R.gen[0][1], i => COLORS[i % COLORS.length])}</div></div></section>
+
+  <section class="blk rv"><h2>Любимые игры</h2><p class="sub">Больше всего ачивок за год.</p>
+    <div class="panel">${bars(R.topGames.map(g => [cleanTitle(g.title), g.n]), R.topGames[0].n, i => COLORS[i % COLORS.length], i => `<img src="${imgIcon(R.topGames[i].icon)}" alt="">`)}</div></section>
+
+  <section class="blk rv"><h2>Самые редкие</h2><p class="sub">Ачивки, за которые дали больше всего true points относительно очков.</p>
+    <div class="panel rare">${R.rare.map(({a}) => `<div class="it"><img src="${MEDIA}${a.BadgeURL}" alt=""><div><b>${esc(a.Title)}</b><small>${esc(cleanTitle(a.GameTitle))}</small><small>${esc(a.Description)}</small></div></div>`).join('') || '<span class="hint">Редких не нашлось.</span>'}</div></section>
+
+  <section class="blk rv"><h2>Друзья</h2><p class="sub">Подписки на RA.</p>${friendsBlock}
+    <div class="note">API RetroAchievements не отдаёт даты добавления друзей и список заблокированных, поэтому «кого добавил за год» и «кого отправил в блок» показать нельзя.</div></section>
+
+  <section class="blk rv"><div class="panel"><h2 style="font-family:var(--px);font-size:14px;line-height:1.6">Поделиться</h2>
+    <p class="sub" style="margin-top:8px">Ссылка на итоги этого игрока (ключ в неё не попадает). Тот, кто откроет её, введёт свой ключ.</p>
+    <p><a id="share" href="#"></a></p></div></section>`;
+
+  const shareUrl = `${location.origin}${location.pathname}?u=${encodeURIComponent(prof.User)}&y=${S.year}`;
+  const sh = $('#share'); sh.textContent = shareUrl; sh.href = shareUrl;
+  observe();
+  celebrate(R, prof, isBoss);
+  window.scrollTo({top: out.offsetTop - 20, behavior: reduce ? 'auto' : 'smooth'});
+}
+
+/* ====================== анимации ====================== */
+let io;
+function observe() {
+  if (io) io.disconnect();
+  io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(countUp);
+    io.unobserve(e.target);
+  }), {threshold: .12});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+}
+function countUp(el) {
+  const to = +el.dataset.count; if (reduce) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 1400;
+  (function step(t) {
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(Math.round(to * e));
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+function toast(html, ms = 5200) {
+  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, ms);
+}
+function celebrate(R, prof, isBoss) {
+  const q = [];
+  q.push(`<div class="em">🏆</div><div><small>Итоги готовы</small><b>${fmt(R.total)} ачивок за ${S.year}</b></div>`);
+  R.rare.slice(0, 2).forEach(({a}) => q.push(`<img src="${MEDIA}${a.BadgeURL}" alt=""><div><small>Редкая находка</small><b>${esc(a.Title)}</b></div>`));
+  if (R.burst.flagged) q.push(`<div class="em">🏴‍☠️</div><div><small>Метка получена</small><b>ВОР 95</b></div>`);
+  if (R.bitten && !isBoss) q.push(`<div class="em">🧛</div><div><small>Укус</small><b>bestrigyn добрался до тебя</b></div>`);
+  if (isBoss) q.push(`<div class="em">👑</div><div><small>Босс на месте</small><b>Стиль игр bestrigyn</b></div>`);
+  if (!reduce) q.forEach((h, i) => setTimeout(() => toast(h), 600 + i * 1100));
+  if (!reduce) confetti();
+}
+function confetti() {
+  const c = $('#conf'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const ps = Array.from({length: 110}, () => ({x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 16, vy: -Math.random() * 14 - 3,
+    s: 5 + Math.random() * 6, c: COLORS[Math.random() * COLORS.length | 0], life: 1}));
+  (function f() {
+    x.clearRect(0, 0, c.width, c.height); let alive = false;
+    ps.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.life -= .008; if (p.life > 0 && p.y < c.height) { alive = true; x.globalAlpha = p.life; x.fillStyle = p.c; x.fillRect(p.x | 0, p.y | 0, p.s, p.s); } });
+    if (alive) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+function startBg() {
+  if (reduce) return;
+  const c = $('#bg'), x = c.getContext('2d');
+  const size = () => { c.width = innerWidth; c.height = innerHeight; }; size(); addEventListener('resize', size);
+  const ps = Array.from({length: 50}, () => ({x: Math.random(), y: Math.random(), s: 3 + (Math.random() * 3 | 0) * 2, v: .00004 + Math.random() * .00012, c: COLORS[Math.random() * COLORS.length | 0]}));
+  (function f() {
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach(p => { p.y -= p.v * 16; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } x.globalAlpha = .18; x.fillStyle = p.c; x.fillRect(p.x * c.width | 0, p.y * c.height | 0, p.s, p.s); });
+    requestAnimationFrame(f);
+  })();
+}
+</script>
+</body>
+</html>
