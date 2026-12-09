@@ -181,7 +181,7 @@ footer{max-width:980px;margin:0 auto;padding:0 20px 60px;color:var(--mut);font-s
       <select id="year"></select>
     </label>
     <label class="chk wide"><input type="checkbox" id="rem"> Запомнить ник и ключ на этом устройстве</label>
-    <p class="hint wide">Ключ берётся на <a href="https://retroachievements.org/settings" target="_blank" rel="noopener">retroachievements.org/settings</a> (раздел Keys → Web API Key). Он уходит только на сайт RetroAchievements, больше никуда.</p>
+    <p class="hint wide">Ключ берётся на <a href="https://retroachievements.org/settings" target="_blank" rel="noopener">retroachievements.org/settings</a> (раздел Keys → Web API Key). Он уходит на RetroAchievements. Если прямой доступ из браузера закрыт, запросы идут через публичный прокси-сервис, тогда ключ видит и он. После просмотра ключ можно сменить в тех же настройках.</p>
     <button class="go" id="goBtn">Показать итоги</button>
   </div>
   <div class="err" id="err" role="alert"></div>
@@ -236,18 +236,43 @@ const S = {};
 })();
 
 /* ====================== API ====================== */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ROUTES = [
+  u => u,
+  u => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
+  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+  u => 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u)
+];
+let routeIdx = 0;
+try { routeIdx = Math.min(ROUTES.length - 1, +localStorage.getItem('ra_route') || 0); } catch (e) {}
 async function api(ep, p = {}) {
   const u = new URL(`https://retroachievements.org/API/${ep}.php`);
   u.searchParams.set('z', S.me);
   u.searchParams.set('y', S.key);
   for (const k in p) u.searchParams.set(k, p[k]);
-  let r;
-  try { r = await fetch(u); }
-  catch (e) { throw new Error('Не получилось достучаться до RetroAchievements. Проверь интернет или попробуй позже.'); }
-  if (r.status === 401 || r.status === 403) throw new Error('RA не принял ник или ключ. Проверь, что ключ скопирован целиком.');
-  if (r.status === 429) throw new Error('RA просит подождать: слишком много запросов. Попробуй через минуту.');
-  if (!r.ok) throw new Error('RA ответил ошибкой ' + r.status);
-  return r.json();
+  const target = u.toString();
+  const order = [routeIdx, ...ROUTES.map((_, i) => i).filter(i => i !== routeIdx)];
+  let last = null;
+  for (const i of order) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = await fetch(ROUTES[i](target));
+        if (r.status === 401 || (r.status === 403 && i === 0)) { const e = new Error('RA не принял ник или ключ. Проверь, что ключ скопирован целиком.'); e.fatal = true; throw e; }
+        if (r.status === 429) { await sleep(1500 * (attempt + 1)); continue; }
+        if (!r.ok) { last = new Error('Ответ ' + r.status); break; }
+        const j = await r.json();
+        if (i !== routeIdx) {
+          routeIdx = i; try { localStorage.setItem('ra_route', String(i)); } catch (e) {}
+          if (i > 0 && !S.warned) { S.warned = true; toast(`<div class="em">🔀</div><div><small>Прямой доступ закрыт</small><b>Иду через прокси-сервис</b></div>`); }
+        }
+        return j;
+      } catch (e) {
+        if (e.fatal) throw e;
+        last = e; await sleep(350 + Math.random() * 300);
+      }
+    }
+  }
+  throw new Error('Не получилось достучаться до RetroAchievements ни напрямую, ни через прокси. Если стоит блокировщик рекламы или VPN, отключи его для этой страницы и попробуй ещё раз.');
 }
 async function pool(items, n, fn) {
   const out = new Array(items.length); let i = 0;
@@ -281,7 +306,7 @@ async function run() {
       if (f > now) break; jobs.push({f, t});
     }
     let done = 0;
-    const chunks = await pool(jobs, 3, async j => {
+    const chunks = await pool(jobs, 2, async j => {
       const r = await api('API_GetAchievementsEarnedBetween', {u: prof.User, f: j.f, t: j.t});
       setP(`Считаю ачивки… ${++done}/${jobs.length}`, 0.05 + 0.4 * done / jobs.length);
       return Array.isArray(r) ? r : [];
@@ -305,7 +330,7 @@ async function run() {
     // жанры
     let cache = {}; try { cache = JSON.parse(localStorage.getItem('ra_genre_cache') || '{}'); } catch (e) {}
     const list = [...games.values()]; let gd = 0;
-    await pool(list, 4, async g => {
+    await pool(list, 3, async g => {
       if (cache[g.id] !== undefined) g.genre = cache[g.id];
       else {
         try { const r = await api('API_GetGame', {i: g.id}); g.genre = (r && r.Genre) || ''; cache[g.id] = g.genre; }
