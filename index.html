@@ -70,8 +70,14 @@ section.blk{margin-top:34px}
 .who span{color:var(--mut)}
 .tag{display:inline-block;margin:8px 8px 0 0;padding:6px 10px;border:2px solid var(--gold);color:var(--gold);font-weight:900;font-size:14px}
 
-.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:22px}
-.big .panel{padding:16px}
+.big{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:22px}
+.big .panel{padding:16px;grid-column:span 2;min-width:0}
+.big .panel:nth-child(4):nth-last-child(2),.big .panel:nth-child(5):last-child{grid-column:span 3}
+@media (max-width:700px){
+  .big{grid-template-columns:repeat(2,1fr)}
+  .big .panel,.big .panel:nth-child(4):nth-last-child(2),.big .panel:nth-child(5):last-child{grid-column:span 1}
+  .big .panel:last-child:nth-child(odd){grid-column:1/-1}
+}
 .big b{display:block;font-family:var(--px);font-size:clamp(20px,3.4vw,30px);line-height:1.3;color:var(--gold)}
 .big span{color:var(--mut);font-size:14px}
 .big .panel:nth-child(2) b{color:var(--teal)}
@@ -81,6 +87,8 @@ section.blk{margin-top:34px}
 /* verdicts */
 .verd{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .verd .panel{position:relative;overflow:hidden;min-height:260px}
+.vhead{height:100px;display:flex;align-items:center}
+.vhead .fang{line-height:1}
 .verd h3{font-family:var(--px);font-size:15px;line-height:1.7;margin:12px 0 10px}
 .verd p{color:var(--mut)}
 .stamp{display:inline-block;font-family:var(--px);font-size:22px;color:var(--pink);border:5px solid var(--pink);padding:10px 14px;transform:rotate(-8deg) scale(3);opacity:0;transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .2s}
@@ -108,7 +116,14 @@ section.blk{margin-top:34px}
 .in .cols .c i{height:var(--h)}
 .cols .c.top i{background:var(--gold)}
 .cols .c b{color:var(--txt);font-size:12px}
-.two{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.two{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+.two>.panel{min-width:0;overflow:hidden}
+.cols{min-width:0}
+.cols .c{min-width:0}
+.cols.dense{gap:2px}
+.cols.dense .c{font-size:10px}
+.cols.dense .c b{display:none}
+.cols.dense .c.top b{display:block;font-size:10px;white-space:nowrap}
 
 svg{max-width:100%;display:block}
 .line{fill:none;stroke:var(--teal);stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.2s ease-out}
@@ -139,14 +154,34 @@ svg{max-width:100%;display:block}
 .note{margin-top:12px;padding:12px 14px;border:2px dashed var(--line);color:var(--mut);font-size:14px}
 footer{max-width:980px;margin:0 auto;padding:0 20px 60px;color:var(--mut);font-size:13px;position:relative;z-index:1}
 
+/* язык */
+.lang{position:fixed;top:12px;right:12px;z-index:80;display:flex;border:3px solid #000;box-shadow:4px 4px 0 #000}
+.lang button{background:var(--panel);color:var(--txt);border:0;padding:10px 14px;font-family:var(--px);font-size:11px;cursor:pointer;min-height:44px;min-width:48px}
+.lang button.on{background:var(--gold);color:#1a1230}
+/* карточка */
+.cardwrap{display:grid;gap:18px;justify-items:start}
+#card{width:min(100%,380px);height:auto;border:4px solid #000;box-shadow:8px 8px 0 #000;background:#1a1230}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{background:var(--gold);color:#1a1230;border:3px solid #000;box-shadow:5px 5px 0 #000;padding:16px 22px;font-family:var(--px);font-size:12px;cursor:pointer;min-height:52px}
+.btn.alt{background:var(--teal)}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 #000}
 /* toast popups, как в RetroAchievements */
-#toasts{position:fixed;right:16px;bottom:16px;z-index:70;display:grid;gap:10px;width:min(340px,calc(100vw - 32px))}
+#toasts{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:70;display:grid;gap:10px;width:min(340px,calc(100vw - 32px));pointer-events:none}
 .toast{display:flex;gap:12px;align-items:center;background:#0e0820;border:3px solid var(--gold);box-shadow:5px 5px 0 #000;padding:10px 12px;animation:fly .5s cubic-bezier(.2,1.4,.4,1) both}
 .toast.out{animation:flyout .4s ease-in both}
 .toast img{width:52px;height:52px;image-rendering:pixelated;border:2px solid #000;flex:none}
 .toast .em{font-size:34px;width:52px;text-align:center;flex:none}
-.toast b{display:block;font-size:14px;line-height:1.3}
+.toast>div:not(.em){min-width:0}
+.toast b{display:block;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
 .toast small{color:var(--gold);font-weight:900;display:block;font-size:12px}
+/* окно благодарности */
+.modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,6,24,.85)}
+.modal[hidden]{display:none}
+.mbox{background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 #000;padding:24px;width:min(480px,100%);max-height:100%;overflow:auto;animation:fly .5s cubic-bezier(.2,1.4,.4,1) both}
+.mbox h2{font-family:var(--px);font-size:clamp(14px,3.6vw,18px);line-height:1.6;color:var(--gold);text-shadow:3px 3px 0 var(--pink),5px 5px 0 #000;margin-bottom:16px}
+.mbox p{margin-bottom:12px;font-size:16px}
+.mbox b{color:var(--teal);font-weight:900}
+.mbox .btn{margin-top:8px;width:100%}
 @keyframes fly{from{transform:translateX(120%) rotate(6deg);opacity:0}}
 @keyframes flyout{to{transform:translateX(120%);opacity:0}}
 
@@ -155,37 +190,40 @@ footer{max-width:980px;margin:0 auto;padding:0 20px 60px;color:var(--mut);font-s
   .rv{opacity:1;transform:none}
   .stamp{opacity:1;transform:rotate(-8deg)}
 }
-@media (max-width:520px){.row{grid-template-columns:90px 1fr auto}.two{grid-template-columns:1fr}}
+@media (max-width:520px){
+  .row{grid-template-columns:90px 1fr auto}.two{grid-template-columns:1fr}
+  .donutwrap{flex-wrap:nowrap;gap:12px;align-items:center}
+  .donut{flex:0 0 42%;width:42%;height:auto;aspect-ratio:1}
+  .legend{min-width:0;font-size:12px;gap:5px}
+  .legend span{gap:6px;align-items:flex-start}
+  .legend i{width:11px;height:11px;margin-top:3px}
+}
 </style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="conf" aria-hidden="true"></canvas>
 <div id="toasts" aria-live="polite"></div>
+<div class="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></div>
 
 <header class="hero">
-  <h1>RA Итоги<br>года <span class="yr" id="yrTitle">2026</span></h1>
-  <p class="lead">Все ачивки, игры, жанры, хомбрю и один очень подозрительный рекорд скорости. Вводишь свой API-ключ, сайт сам всё считает в твоём браузере.</p>
+  <h1><span data-i18n="t1"></span><br><span data-i18n="t2"></span> <span class="yr" id="yrTitle">2026</span></h1>
 
   <div class="form" id="form">
-    <label>Твой ник на RA
-      <input id="me" autocomplete="username" placeholder="например, bestrigyn" spellcheck="false">
+    <label><span data-i18n="nick"></span>
+      <input id="me" autocomplete="username" data-i18n-ph="nickPh" spellcheck="false">
     </label>
-    <label>Твой API-ключ
-      <input id="key" type="password" autocomplete="off" placeholder="Web API Key" spellcheck="false">
+    <label id="keyRow" style="display:none">Свой API-ключ (необязательно)
+      <input id="key" type="password" autocomplete="off" placeholder="можно не вводить" spellcheck="false">
     </label>
-    <label>Чьи итоги смотреть (необязательно)
-      <input id="who" placeholder="пусто = твои" spellcheck="false">
-    </label>
-    <label>Год
+    <label><span data-i18n="year"></span>
       <select id="year"></select>
     </label>
-    <label class="wide">Свой прокси (необязательно, адрес Cloudflare Worker)
+    <label class="wide" id="proxyRow" style="display:none">Свой прокси (необязательно, адрес Cloudflare Worker)
       <input id="proxy" placeholder="https://ra-proxy.твойник.workers.dev" spellcheck="false">
     </label>
-    <label class="chk wide"><input type="checkbox" id="rem"> Запомнить ник и ключ на этом устройстве</label>
-    <p class="hint wide">Ключ берётся на <a href="https://retroachievements.org/settings" target="_blank" rel="noopener">retroachievements.org/settings</a> (раздел Keys → Web API Key). Он уходит на RetroAchievements. Если прямой доступ из браузера закрыт, запросы идут через публичный прокси-сервис, тогда ключ видит и он. После просмотра ключ можно сменить в тех же настройках.</p>
-    <button class="go" id="goBtn">Показать итоги</button>
+    <label class="chk wide"><input type="checkbox" id="rem"> <span data-i18n="remember"></span></label>
+    <button class="go" id="goBtn" data-i18n="go"></button>
   </div>
   <div class="err" id="err" role="alert"></div>
 </header>
@@ -194,31 +232,179 @@ footer{max-width:980px;margin:0 auto;padding:0 20px 60px;color:var(--mut);font-s
 
 <main id="out"></main>
 
-<footer>
-  Данные: RetroAchievements Web API. Сайт не связан с RetroAchievements. Метка «ВОР 95» шуточная, это не обвинение.
-</footer>
+<div id="thanks" class="modal" role="dialog" aria-modal="true" aria-labelledby="thxT" hidden>
+  <div class="mbox">
+    <h2 id="thxT" data-i18n="thxT"></h2>
+    <p id="thx1"></p>
+    <p id="thx2"></p>
+    <button class="btn" id="thxOk" data-i18n="thxOk"></button>
+  </div>
+</div>
 
 <script>
 'use strict';
 /* ====================== настройки ====================== */
 const CFG = {
-  burstWindowMin: 15,   // окно для «быстрых ачивок», минут
-  burstCount: 15,       // сколько ачивок в окне = метка ВОР 95
-  homebrewGames: 3,     // столько хомбрю-игр = укус
-  homebrewShare: 0.15,  // или такая доля ачивок из хомбрю
+  fastRatio: 0.85,      // мастерство быстрее медианы RA на 15% и больше = быстрая игра
+  minMedianSec: 1200,   // игры с медианой мастерства короче 20 минут не считаем
+  minSample: 10,        // и если у RA мало данных (меньше 10 игроков в медиане) тоже не считаем
+  cacheMin: 30,         // сколько минут держать итоги текущего года в браузере (прошлый год хранится, только если он сохранён уже после его конца)
+  splitAt: 200,         // если за период пришло столько ачивок и больше, период делится пополам (защита от обрезки ответа API)
+  gamesToFlag: 3,       // столько быстрых игр = метка ВОР 95
+  homebrewGames: 3,     // столько хоумбрю-игр = укус
+  homebrewShare: 0.15,  // или такая доля ачивок из хоумбрю
   boss: 'bestrigyn',
   proxy: 'https://silent-smoke-a595.darius70000.workers.dev'             // можно вписать адрес своего Worker сюда, тогда поле на странице не нужно
 };
 const MEDIA = 'https://media.retroachievements.org';
-const MONTHS = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
-const DAYS = ['пн','вт','ср','чт','пт','сб','вс'];
+const MONTHS_L = {ru: ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'], en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+const DAYS_L = {ru: ['пн','вт','ср','чт','пт','сб','вс'], en: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']};
 const COLORS = ['#ff4f8b','#3fe0c5','#ffc94a','#6c8cff','#c78bff','#ff9a56','#7be86a','#58c7ff'];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => Number(n).toLocaleString('ru');
+const fmt = n => Number(n).toLocaleString(LANG === 'ru' ? 'ru' : 'en-US');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cleanTitle = t => String(t||'').replace(/~[^~]+~\s*/g, '').trim();
 const S = {};
+const DEV = new URLSearchParams(location.search).get('dev') === '1';
+const FRESH = new URLSearchParams(location.search).get('fresh') === '1';
+
+/* ====================== кэш итогов в браузере ====================== */
+// При каждом обновлении сайта меняется BUILD: первый заход после обновления идёт без кэша.
+const BUILD = '2026-12-09-g';
+(function checkBuild() {
+  try {
+    if (localStorage.getItem('ra_build') !== BUILD) {
+      Object.keys(localStorage).filter(k => k.startsWith('ra_cache_')).forEach(k => localStorage.removeItem(k));
+      localStorage.setItem('ra_build', BUILD);
+    }
+  } catch (e) {}
+})();
+function cacheGet(key) {
+  try {
+    const o = JSON.parse(localStorage.getItem(key) || 'null');
+    if (!o || o.b !== BUILD || !o.d || !Array.isArray(o.d.ach) || !o.d.prof) return null;
+    const yearEnd = Date.UTC(S.year + 1, 0, 2);          // конец года + 1 день запаса на часовые пояса
+    if (Date.now() > yearEnd) return o.t >= yearEnd ? o.d : null;   // год закончился: верим кэшу, только если он сохранён уже после конца года
+    return Date.now() - o.t > CFG.cacheMin * 60000 ? null : o.d;
+  } catch (e) { return null; }
+}
+function cacheSet(key, d) {
+  const rec = JSON.stringify({b: BUILD, t: Date.now(), d});
+  try { localStorage.setItem(key, rec); return; } catch (e) {}
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith('ra_cache_')).forEach(k => localStorage.removeItem(k));
+    localStorage.setItem(key, rec);
+  } catch (e) {}
+}
+const slimAch = a => ({AchievementID: a.AchievementID, GameID: a.GameID, GameTitle: a.GameTitle, GameIcon: a.GameIcon, ConsoleName: a.ConsoleName,
+  Title: a.Title, Description: a.Description, BadgeURL: a.BadgeURL, Points: a.Points, TrueRatio: a.TrueRatio, ts: a.ts, hc: a.hc});
+
+let LANG = (() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'ru' || q === 'en') return q;
+  try { const v = localStorage.getItem('ra_lang'); if (v === 'ru' || v === 'en') return v; } catch (e) {}
+  return /^ru/i.test(navigator.language || '') ? 'ru' : 'en';
+})();
+const I18N = {
+ru: {
+  t1:'RA Итоги', t2:'года', nick:'Ник на RA', nickPh:'например, bestrigyn', year:'Год', remember:'Запомнить ник на этом устройстве', go:'Показать итоги', loading:'Загрузка…',
+  enterNick:'Введи ник на RetroAchievements.', notFound:'Игрок «{n}» не найден. Проверь ник.',
+  authKey:'RA не принял ник или ключ. Проверь, что ключ скопирован целиком.', authServer:'Сервер сайта не смог войти в RA. Напиши владельцу сайта.',
+  netFail:'Не получилось достучаться до RetroAchievements ни напрямую, ни через прокси. Если стоит блокировщик рекламы или VPN, отключи его для этой страницы. Попробуй позже или напиши владельцу сайта.',
+  proxyT:'Прямой доступ закрыт', proxyB:'Иду через прокси-сервис',
+  pFind:'Ищу игрока…', pAch:'Считаю ачивки… {a}/{b}', pGen:'Узнаю жанры игр… {a}/{b}', pAw:'Собираю награды…', pFr:'Смотрю друзей…', pDone:'Готово!',
+  empty:'Пусто', emptyT:'У {n} нет ачивок за {y} год. Выбери другой год.', sec:'сек', min:'мин',
+  stampCheat:'ВОР 95', flagT:'Метка поставлена', flagP:'{n} прошёл {c} игр быстрее среднего времени', flagItem:'{t}: {u} при среднем {m}', pProg:'Сравниваю со средним временем… {a}/{b}', hr:'ч',
+  cleanStamp:'ЧИСТО', cleanT:'Метки ВОР 95 нет', cleanFast:'Быстрее среднего: {n}.', cleanSteady:'Темп обычный.',
+  hbBoss:'Стиль игр bestrigyn', hbBossP:'Это аккаунт самого bestrigyn. Хоумбрю тут не болезнь, а стиль: {g} игр и {a} ачивок ({p}%).',
+  hbOwn:'Тебя укусил bestrigyn', hbOther:'{n} — укусил bestrigyn', hbBiteP:'Хоумбрю-игр: {g}, ачивок оттуда: {a} ({p}% от всех). Заражение зашло глубоко.',
+  hbNone:'Иммунитет к bestrigyn', hbNoneP:'Хоумбрю-игр: {g}. Пока держишься.',
+  sc0:'Чистый хардкор', sc0P:'Ни одной софткорной ачивки.', sc1:'Иди исправляй софткорные ачивки', sc2:'Ты софткорщик?', sc3:'СОФТКОРЩИК',
+  scP:'Софткорных ачивок: {p}% ({n} из {t}).', sc2sub:'Скрытый софткорщик. ',
+  vTitle:'Вердикты', vSub:'Главные локальные мемы года.',
+  since:'на RA с {d}', tagDays:'{n} дней с ачивками', tagStreak:'серия {n} дн.',
+  statAch:'ачивок за {y}', statPts:'очков (hardcore {p}%)', statGames:'игр тронуто', statTrue:'true points', statMast:'{m} мастерств, {b} прохождений',
+  yearT:'Как шёл год', yearSub:'Ачивки нарастающим итогом и по месяцам.', calT:'Календарь', calSub:'Каждая клетка — день. Чем ярче, тем больше ачивок.',
+  factBest:'самый жирный день: {n}', factStreak:'самая длинная серия', factDays:'дней с ачивками', dShort:'дн.',
+  whenT:'Когда ты играешь', conT:'Консоли и жанры', conSub:'Где сидишь и во что играешь.', favT:'Любимые игры', favSub:'Больше всего ачивок за год.',
+  rareT:'Самые редкие', rareSub:'Ачивки, за которые дали больше всего true points относительно очков.', noRare:'Редких не нашлось.',
+  frT:'Друзья', frSub:'Подписки на RA.', fol:'на кого подписан', fers:'подписчиков', mut:'взаимных друзей',
+  cardT:'Карточка итогов', share:'Поделиться', save:'Скачать JPG', again:'Посмотреть другого игрока', noGenre:'Без жанра',
+  ch_night:'Сова', chd_night:'Больше всего ачивок упало с полуночи до шести утра.', ch_morn:'Жаворонок', chd_morn:'Больше всего ачивок собрано с шести утра до полудня.',
+  ch_eve:'Вечерний игрок', chd_eve:'Больше всего ачивок собрано с шести вечера до полуночи.', ch_day:'Дневной игрок', chd_day:'Больше всего ачивок собрано с полудня до шести вечера.',
+  cardYear:'Итоги {y}', cardFav:'Любимые игры', cardN:'{n} ачивок', cardAch:'Ачивок', cardPts:'Очков', cardGames:'Игр', cardMast:'Мастерств',
+  cardFast:'быстрых игр: {n}', cardBoss1:'Стиль игр', cardBoss2:'bestrigyn', cardBite1:'Укусил', cardBite2:'bestrigyn 🧛', cardClean:'Чисто',
+  cardStreak:'серия {n} дн.', cardGenre:'Жанр: {g}', cardBrand:'RA Итоги {y}',
+  tReady:'Итоги готовы', tReadyB:'{n} ачивок за {y}', tRare:'Редкая находка', tFlag:'Метка получена', tBite:'Укус', tBiteB:'bestrigyn добрался до тебя', tBoss:'Босс на месте', tBossB:'Стиль игр bestrigyn',
+  failT:'Не вышло', failB:'Картинку не удалось собрать',
+  partFail:'RetroAchievements вернул неполный ответ. Итоги не сохранены. Попробуй ещё раз через минуту.',
+  thxT:'Спасибо!', thx1:'Мне помогли {n} — спасибо за домен и за поддержку.', thx2:'И спасибо {n}, что дал идею, как сделать логику ВОР 95.', thxOk:'Закрыть'
+},
+en: {
+  t1:'RA Year', t2:'in review', nick:'RA username', nickPh:'e.g. bestrigyn', year:'Year', remember:'Remember my username on this device', go:'Show my recap', loading:'Loading…',
+  enterNick:'Enter your RetroAchievements username.', notFound:'Player “{n}” not found. Check the username.',
+  authKey:'RA rejected the username or key. Make sure the key was copied in full.', authServer:'The site server could not log in to RA. Contact the site owner.',
+  netFail:'Could not reach RetroAchievements, directly or through a proxy. If you use an ad blocker or VPN, turn it off for this page. Try again later or contact the site owner.',
+  proxyT:'Direct access blocked', proxyB:'Using a proxy service',
+  pFind:'Looking up the player…', pAch:'Counting achievements… {a}/{b}', pGen:'Looking up game genres… {a}/{b}', pAw:'Collecting awards…', pFr:'Checking friends…', pDone:'Done!',
+  empty:'Nothing here', emptyT:'{n} has no achievements in {y}. Pick another year.', sec:'s', min:'min',
+  stampCheat:'CHEATER', flagT:'Flagged', flagP:'{n} mastered {c} games faster than the median time', flagItem:'{t}: {u} vs median {m}', pProg:'Comparing with median times… {a}/{b}', hr:'h',
+  cleanStamp:'CLEAN', cleanT:'No cheater flag', cleanFast:'Faster than median: {n}.', cleanSteady:'Normal pace.',
+  hbBoss:"bestrigyn's playstyle", hbBossP:'This is bestrigyn’s own account. Homebrew games: {g}, achievements: {a} ({p}%).',
+  hbOwn:'Homebrew lover', hbOther:'Homebrew lover', hbBiteP:'Homebrew games: {g}, achievements from them: {a} ({p}% of all).',
+  hbNone:'Not a homebrew fan', hbNoneP:'Homebrew games: {g}.',
+  sc0:'Pure hardcore', sc0P:'Not a single softcore achievement.', sc1:'Some softcore achievements', sc2:'Softcore player?', sc3:'Softcore player',
+  scP:'Softcore achievements: {p}% ({n} of {t}).', sc2sub:'',
+  vTitle:'Verdicts', vSub:'',
+  since:'on RA since {d}', tagDays:'{n} active days', tagStreak:'{n}-day streak',
+  statAch:'achievements in {y}', statPts:'points (hardcore {p}%)', statGames:'games played', statTrue:'true points', statMast:'{m} masteries, {b} beaten',
+  yearT:'How the year went', yearSub:'Achievements over time and by month.', calT:'Calendar', calSub:'Each square is a day. Brighter means more achievements.',
+  factBest:'busiest day: {n}', factStreak:'longest streak', factDays:'active days', dShort:'d',
+  whenT:'When you play', conT:'Consoles and genres', conSub:'Where you play and what.', favT:'Favorite games', favSub:'Most achievements this year.',
+  rareT:'Rarest finds', rareSub:'Achievements with the highest true-points-to-points ratio.', noRare:'No rare ones found.',
+  frT:'Friends', frSub:'Follows on RA.', fol:'following', fers:'followers', mut:'mutual friends',
+  cardT:'Recap card', share:'Share', save:'Download JPG', again:'View another player', noGenre:'No genre',
+  ch_night:'Night owl', chd_night:'Most achievements came between midnight and 6 a.m.', ch_morn:'Early bird', chd_morn:'Most achievements were earned between 6 a.m. and noon.',
+  ch_eve:'Evening player', chd_eve:'Most achievements were earned between 6 p.m. and midnight.', ch_day:'Daytime player', chd_day:'Most achievements were earned between noon and 6 p.m.',
+  cardYear:'{y} Recap', cardFav:'Favorite games', cardN:'{n} ach.', cardAch:'Achievements', cardPts:'Points', cardGames:'Games', cardMast:'Masteries',
+  cardFast:'fast games: {n}', cardBoss1:'Playstyle:', cardBoss2:'bestrigyn', cardBite1:'Homebrew', cardBite2:'lover 🎮', cardClean:'Clean',
+  cardStreak:'{n}-day streak', cardGenre:'Genre: {g}', cardBrand:'RA Recap {y}',
+  tReady:'Recap ready', tReadyB:'{n} achievements in {y}', tRare:'Rare find', tFlag:'Flag earned', tBite:'Badge', tBiteB:'Homebrew lover', tBoss:'Boss is here', tBossB:"bestrigyn's playstyle",
+  failT:'Failed', failB:'Could not build the image',
+  partFail:'RetroAchievements returned an incomplete answer. The recap was not saved. Please try again in a minute.',
+  thxT:'Thank you!', thx1:'I had help from {n}: thank you for the domain and the support.', thx2:'And thanks to {n} for the idea of how to build the CHEATER logic.', thxOk:'Close'
+}};
+function tr(k, v) {
+  let s = (I18N[LANG] && I18N[LANG][k]) ?? I18N.ru[k] ?? k;
+  if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]);
+  return s;
+}
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = tr(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = tr(e.dataset.i18nPh));
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
+  document.title = LANG === 'ru' ? 'RA Итоги года' : 'RA Year in Review';
+  if (!$('#load').classList.contains('on')) $('#loadTxt').textContent = tr('loading');
+  $('#thx1').innerHTML = tr('thx1', {n: '<b>JesoJeso</b>'});
+  $('#thx2').innerHTML = tr('thx2', {n: '<b>shiorat</b>'});
+}
+function openThanks() {
+  const m = $('#thanks'), ok = $('#thxOk');
+  const close = () => { m.hidden = true; document.removeEventListener('keydown', onKey); $('#me').focus(); };
+  const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); } };
+  m.hidden = false; ok.focus();
+  ok.onclick = close;
+  m.addEventListener('click', e => { if (e.target === m) close(); });
+  document.addEventListener('keydown', onKey);
+}
+function setLang(l) {
+  LANG = l; try { localStorage.setItem('ra_lang', l); } catch (e) {}
+  applyStatic();
+  if (S.last) { const a = S.last; render(a.prof, a.ach, a.games, a.awards, a.friends, true); }
+}
+
 
 /* ====================== старт ====================== */
 (function init(){
@@ -229,12 +415,16 @@ const S = {};
   $('#yrTitle').textContent = sel.value;
   try {
     const a = JSON.parse(localStorage.getItem('ra_wrapped_auth') || 'null');
-    if (a) { $('#me').value = a.me || ''; $('#key').value = a.key || ''; $('#rem').checked = true; }
+    if (a) { $('#me').value = a.me || ''; if (DEV) $('#key').value = a.key || ''; $('#rem').checked = true; }
   } catch (e) {}
   try { $('#proxy').value = localStorage.getItem('ra_proxy') || CFG.proxy; } catch (e) { $('#proxy').value = CFG.proxy; }
   const q = new URLSearchParams(location.search);
-  if (q.get('u')) $('#who').value = q.get('u');
+  if (DEV) { $('#proxyRow').style.display = ''; $('#keyRow').style.display = ''; }
+  if (q.get('u')) $('#me').value = q.get('u');
   if (q.get('y') && [...sel.options].some(o => o.value === q.get('y'))) { sel.value = q.get('y'); $('#yrTitle').textContent = sel.value; }
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
+  applyStatic();
+  openThanks();
   $('#goBtn').addEventListener('click', run);
   $('#form').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
   startBg();
@@ -257,8 +447,7 @@ function getRoutes() {
 }
 async function api(ep, p = {}) {
   const u = new URL(`https://retroachievements.org/API/${ep}.php`);
-  u.searchParams.set('z', S.me);
-  u.searchParams.set('y', S.key);
+  if (S.key) { u.searchParams.set('z', S.me); u.searchParams.set('y', S.key); }
   for (const k in p) u.searchParams.set(k, p[k]);
   const target = u.toString();
   const R = getRoutes();
@@ -267,13 +456,13 @@ async function api(ep, p = {}) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const r = await fetch(R.list[i](target));
-        if (r.status === 401 || (r.status === 403 && i === R.direct)) { const e = new Error('RA не принял ник или ключ. Проверь, что ключ скопирован целиком.'); e.fatal = true; throw e; }
+        if (r.status === 401 || (r.status === 403 && i === R.direct)) { const e = new Error((S.key ? tr('authKey') : tr('authServer'))); e.fatal = true; throw e; }
         if (r.status === 429) { await sleep(1500 * (attempt + 1)); continue; }
         if (!r.ok) break;
         const j = await r.json();
         if (!S.custom && i !== routeIdx) {
           routeIdx = i; try { localStorage.setItem('ra_route', String(i)); } catch (e) {}
-          if (i > 0 && !S.warned) { S.warned = true; toast(`<div class="em">🔀</div><div><small>Прямой доступ закрыт</small><b>Иду через прокси-сервис</b></div>`); }
+          if (i > 0 && !S.warned) { S.warned = true; toast(`<div class="em">🔀</div><div><small>${tr('proxyT')}</small><b>${tr('proxyB')}</b></div>`); }
         }
         return j;
       } catch (e) {
@@ -282,7 +471,7 @@ async function api(ep, p = {}) {
       }
     }
   }
-  throw new Error('Не получилось достучаться до RetroAchievements ни напрямую, ни через прокси. Если стоит блокировщик рекламы или VPN, отключи его для этой страницы. Надёжнее всего завести свой прокси (поле «Свой прокси»).');
+  throw new Error(tr('netFail'));
 }
 async function pool(items, n, fn) {
   const out = new Array(items.length); let i = 0;
@@ -296,32 +485,51 @@ function showErr(m) { const e = $('#err'); e.textContent = m; e.classList.remove
 
 /* ====================== запуск ====================== */
 async function run() {
-  S.me = $('#me').value.trim(); S.key = $('#key').value.trim();
-  S.target = $('#who').value.trim() || S.me; S.year = +$('#year').value;
+  S.me = $('#me').value.trim(); S.key = DEV ? $('#key').value.trim() : '';
+  S.target = S.me; S.year = +$('#year').value;
   S.custom = $('#proxy').value.trim() || CFG.proxy;
   try { if (S.custom) localStorage.setItem('ra_proxy', S.custom); else localStorage.removeItem('ra_proxy'); } catch (e) {}
   $('#err').classList.remove('on');
-  if (!S.me || !S.key) { showErr('Нужны твой ник и API-ключ. Они нужны, чтобы RA разрешил запросы.'); return; }
+  if (!S.target) { showErr(tr('enterNick')); return; }
   try {
-    if ($('#rem').checked) localStorage.setItem('ra_wrapped_auth', JSON.stringify({me: S.me, key: S.key}));
+    if ($('#rem').checked) localStorage.setItem('ra_wrapped_auth', JSON.stringify({me: S.me, key: DEV ? S.key : ''}));
     else localStorage.removeItem('ra_wrapped_auth');
   } catch (e) {}
   $('#goBtn').disabled = true; $('#load').classList.add('on'); $('#out').innerHTML = '';
   try {
-    setP('Ищу игрока…', 0.03);
+    const ck = 'ra_cache_' + S.target.toLowerCase() + '_' + S.year;
+    const hit = (!S.key && !FRESH) ? cacheGet(ck) : null;
+    if (hit) { S.last = hit; render(hit.prof, hit.ach, hit.games, hit.awards, hit.friends); return; }
+    setP(tr('pFind'), 0.03);
     const prof = await api('API_GetUserProfile', {u: S.target});
-    if (!prof || !prof.User) throw new Error('Игрок «' + S.target + '» не найден. Проверь ник.');
+    if (!prof || !prof.User) throw new Error(tr('notFound', {n: S.target}));
 
+    // месяцы считаем по местному времени: так же, как потом считаются дни, часы и график
     const now = Date.now() / 1000, jobs = [];
     for (let m = 0; m < 12; m++) {
-      const f = Date.UTC(S.year, m, 1) / 1000, t = Date.UTC(S.year, m + 1, 1) / 1000 - 1;
+      const f = Math.floor(new Date(S.year, m, 1).getTime() / 1000), t = Math.floor(new Date(S.year, m + 1, 1).getTime() / 1000) - 1;
       if (f > now) break; jobs.push({f, t});
     }
+    // ответ обязан быть списком. Пустой список ([]) честный, а ошибка вместо списка раньше молча превращалась в «0 ачивок за месяц»
+    const getRange = async (f, t) => {
+      let r = null;
+      for (let k = 0; k < 3 && !r; k++) {
+        const x = await api('API_GetAchievementsEarnedBetween', {u: prof.User, f, t});
+        if (Array.isArray(x)) r = x; else await sleep(800 * (k + 1));
+      }
+      if (!r) throw new Error(tr('partFail'));
+      if (r.length >= CFG.splitAt && t - f > 86400) {
+        const mid = Math.floor((f + t) / 2);
+        const a = await getRange(f, mid), b = await getRange(mid + 1, t);
+        return r.concat(a, b);   // повторы потом уберёт map по AchievementID
+      }
+      return r;
+    };
     let done = 0;
     const chunks = await pool(jobs, 2, async j => {
-      const r = await api('API_GetAchievementsEarnedBetween', {u: prof.User, f: j.f, t: j.t});
-      setP(`Считаю ачивки… ${++done}/${jobs.length}`, 0.05 + 0.4 * done / jobs.length);
-      return Array.isArray(r) ? r : [];
+      const r = await getRange(j.f, j.t);
+      setP(tr('pAch', {a: ++done, b: jobs.length}), 0.05 + 0.4 * done / jobs.length);
+      return r;
     });
     const map = new Map();
     chunks.flat().forEach(a => {
@@ -330,7 +538,7 @@ async function run() {
     });
     const ach = [...map.values()].map(a => {
       const s = String(a.Date); a.ts = Date.parse(s.includes('T') ? s : s.replace(' ', 'T') + 'Z'); a.hc = +a.HardcoreMode === 1; return a;
-    }).filter(a => !isNaN(a.ts)).sort((a, b) => a.ts - b.ts);
+    }).filter(a => !isNaN(a.ts)).sort((a, b) => a.ts - b.ts).map(slimAch);
 
     const games = new Map();
     ach.forEach(a => {
@@ -345,20 +553,39 @@ async function run() {
     await pool(list, 3, async g => {
       if (cache[g.id] !== undefined) g.genre = cache[g.id];
       else {
-        try { const r = await api('API_GetGame', {i: g.id}); g.genre = (r && r.Genre) || ''; cache[g.id] = g.genre; }
+        try { const r = await api('API_GetGame', {i: g.id}); g.genre = (r && r.Genre) || ''; if (r && (r.Title || r.ID)) cache[g.id] = g.genre; }
         catch (e) { g.genre = ''; }
       }
-      setP(`Узнаю жанры игр… ${++gd}/${list.length}`, 0.45 + 0.4 * gd / Math.max(1, list.length));
+      setP(tr('pGen', {a: ++gd, b: list.length}), 0.45 + 0.4 * gd / Math.max(1, list.length));
     });
     try { localStorage.setItem('ra_genre_cache', JSON.stringify(cache)); } catch (e) {}
 
-    setP('Собираю награды…', 0.88);
+    setP(tr('pAw'), 0.88);
     let awards = [];
-    try { const r = await api('API_GetUserAwards', {u: prof.User}); awards = (r && r.VisibleUserAwards) || []; } catch (e) {}
+    try { const r = await api('API_GetUserAwards', {u: prof.User}); awards = ((r && r.VisibleUserAwards) || []).map(w => ({AwardedAt: w.AwardedAt, AwardType: w.AwardType, AwardData: w.AwardData, AwardDataExtra: w.AwardDataExtra})); } catch (e) {}
 
-    setP('Смотрю друзей…', 0.94);
+    // медиана времени мастерства по каждой игре (кэш на 30 дней)
+    const awTime = w => { const t = String(w.AwardedAt || ''); return Date.parse(/(Z|[+-]\d\d:?\d\d)$/i.test(t) ? t.replace(' ', 'T') : t.replace(' ', 'T') + 'Z'); };
+    const ids = [...new Set(awards.filter(w => w.AwardType === 'Mastery/Completion' && +w.AwardDataExtra === 1 && new Date(awTime(w)).getFullYear() === S.year).map(w => String(w.AwardData)))];
+    const prog = {}; let pd = 0;
+    await pool(ids, 3, async id => {
+      const pk = 'ra_prog_' + id; let o = null;
+      try { o = JSON.parse(localStorage.getItem(pk) || 'null'); if (o && Date.now() - o.t > 30 * 864e5) o = null; } catch (e) {}
+      if (!o) {
+        try {
+          const r = await api('API_GetGameProgression', {i: id});
+          if (!r || r.NumAchievements === undefined) throw new Error('bad');
+          o = {t: Date.now(), n: +r.NumAchievements || 0, med: +r.MedianTimeToMaster || 0, sample: +r.TimesUsedInMasteryMedian || 0};
+          try { localStorage.setItem(pk, JSON.stringify(o)); } catch (e) {}
+        } catch (e) { o = null; }
+      }
+      if (o) prog[id] = o;
+      setP(tr('pProg', {a: ++pd, b: ids.length}), 0.88 + 0.06 * pd / Math.max(1, ids.length));
+    });
+
+    setP(tr('pFr'), 0.94);
     let friends = null;
-    if (prof.User.toLowerCase() === S.me.toLowerCase()) {
+    if (S.key && prof.User.toLowerCase() === S.me.toLowerCase()) {
       try {
         const a = await api('API_GetUsersIFollow', {c: 500, o: 0});
         let b = null; try { b = await api('API_GetUsersFollowingMe', {c: 500, o: 0}); } catch (e) {}
@@ -367,8 +594,10 @@ async function run() {
                    mutual: mine.filter(x => x.IsFollowingMe).length};
       } catch (e) {}
     }
-    setP('Готово!', 1);
-    render(prof, ach, [...games.values()], awards, friends);
+    setP(tr('pDone'), 1);
+    S.last = {prof, ach, games: [...games.values()], awards, friends, prog};
+    if (!S.key) cacheSet(ck, S.last);
+    render(prof, ach, S.last.games, awards, friends);
   } catch (e) {
     showErr(e.message || String(e));
   } finally {
@@ -401,32 +630,35 @@ function analyze(ach, games, awards) {
   keys.forEach((k, i) => { cur = (i && k === keys[i - 1] + 1) ? cur + 1 : 1; streak = Math.max(streak, cur); });
   R.streak = streak; R.activeDays = days.size;
 
-  // самое быстрое окно ачивок
-  const W = CFG.burstWindowMin * 60000; let bi = 0, bj = 0, bn = 0, i = 0;
-  for (let j = 0; j < ach.length; j++) {
-    while (ach[j].ts - ach[i].ts > W) i++;
-    if (j - i + 1 > bn) { bn = j - i + 1; bi = i; bj = j; }
-  }
-  R.burst = {n: bn, flagged: bn >= CFG.burstCount};
-  if (bn) {
-    const cnt = {}; for (let k = bi; k <= bj; k++) cnt[ach[k].GameTitle] = (cnt[ach[k].GameTitle] || 0) + 1;
-    R.burst.game = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0];
-    R.burst.min = Math.max(1, Math.round((ach[bj].ts - ach[bi].ts) / 60000));
-    R.burst.at = ach[bi].ts;
-  }
+  // ВОР 95: время мастерства против медианы RA (API_GetGameProgression)
+  const gmap = new Map(games.map(g => [String(g.id), g]));
+  const prog = (S.last && S.last.prog) || {};
+  const span = new Map();
+  ach.forEach(a => { const k = String(a.GameID); let o = span.get(k); if (!o) span.set(k, o = {min: a.ts, max: a.ts, n: 0}); o.min = Math.min(o.min, a.ts); o.max = Math.max(o.max, a.ts); o.n++; });
+  const fast = []; let checked = 0;
+  Object.keys(prog).forEach(id => {
+    const pg = prog[id], sp = span.get(id), g = gmap.get(id);
+    if (!pg || !sp || !g || !pg.n || sp.n < pg.n * 0.9) return;          // весь набор должен быть собран за этот год
+    if (pg.med < CFG.minMedianSec || pg.sample < CFG.minSample) return;   // у RA мало данных
+    checked++;
+    const user = Math.max(60, (sp.max - sp.min) / 1000);
+    if (user <= pg.med * CFG.fastRatio) fast.push({title: g.title, user, med: pg.med, ratio: user / pg.med});
+  });
+  fast.sort((u, v) => u.ratio - v.ratio);
+  R.vor = {flagged: fast.length >= CFG.gamesToFlag, fast, checked};
 
   // консоли и жанры
   const con = {}, gen = {};
   games.forEach(g => {
     con[g.console] = (con[g.console] || 0) + g.n;
-    String(g.genre || 'Без жанра').split(',').map(s => s.trim()).filter(Boolean).forEach(x => gen[x] = (gen[x] || 0) + g.n);
+    String(g.genre || tr('noGenre')).split(',').map(s => s.trim()).filter(Boolean).forEach(x => gen[x] = (gen[x] || 0) + g.n);
   });
-  if (!Object.keys(gen).length) gen['Без жанра'] = ach.length;
+  if (!Object.keys(gen).length) gen[tr('noGenre')] = ach.length;
   R.con = Object.entries(con).sort((a, b) => b[1] - a[1]);
   R.gen = Object.entries(gen).sort((a, b) => b[1] - a[1]);
   R.topGames = [...games].sort((a, b) => b.n - a.n).slice(0, 8);
 
-  // хомбрю
+  // хоумбрю
   R.hb = games.filter(g => /~homebrew~/i.test(g.title)).sort((a, b) => b.n - a.n);
   R.hbAch = R.hb.reduce((s, g) => s + g.n, 0);
   R.hbShare = ach.length ? R.hbAch / ach.length : 0;
@@ -438,17 +670,18 @@ function analyze(ach, games, awards) {
     .map(a => ({a, r: a.TrueRatio / a.Points})).sort((x, y) => y.r - x.r).slice(0, 3);
 
   // награды за год
-  const inYear = awards.filter(w => new Date(String(w.AwardedAt).replace(' ', 'T') + (String(w.AwardedAt).includes('Z') ? '' : 'Z')).getFullYear() === S.year);
-  R.mastered = inYear.filter(w => w.AwardType === 'Mastery/Completion' && +w.AwardDataExtra === 1).length;
-  R.beaten = inYear.filter(w => w.AwardType === 'Game Beaten' && +w.AwardDataExtra === 1).length;
+  const awTs = w => { const t = String(w.AwardedAt || ''); return Date.parse(/(Z|[+-]\d\d:?\d\d)$/i.test(t) ? t.replace(' ', 'T') : t.replace(' ', 'T') + 'Z'); };
+  const inYear = awards.filter(w => new Date(awTs(w)).getFullYear() === S.year);
+  R.mastered = inYear.filter(w => w.AwardType === 'Mastery/Completion').length;
+  R.beaten = inYear.filter(w => w.AwardType === 'Game Beaten').length;
 
-  const night = (R.hours.slice(0, 6).reduce((a, b) => a + b, 0)) / Math.max(1, ach.length);
-  const morn = (R.hours.slice(6, 12).reduce((a, b) => a + b, 0)) / Math.max(1, ach.length);
-  const eve = (R.hours.slice(18).reduce((a, b) => a + b, 0)) / Math.max(1, ach.length);
-  R.chrono = night > .25 ? ['Сова', 'Больше четверти ачивок упало с полуночи до шести утра.']
-           : morn > .3 ? ['Жаворонок', 'Почти треть ачивок собрана до полудня.']
-           : eve > .4 ? ['Вечерний игрок', 'Основная охота идёт после шести вечера.']
-           : ['Дневной игрок', 'Ачивки ровно разбросаны по дню.'];
+  // тип игрока = в каком окне больше всего ачивок (то же, что видно на графике «Когда ты играешь»)
+  const part = (f, t) => R.hours.slice(f, t).reduce((x, y) => x + y, 0);
+  const win = {night: part(0, 6), morn: part(6, 12), day: part(12, 18), eve: part(18, 24)};
+  R.chrono = Object.keys(win).reduce((best, k) => win[k] > win[best] ? k : best, 'night');
+  R.scN = ach.filter(a => !a.hc).length;
+  R.scPct = ach.length ? R.scN / ach.length * 100 : 0;
+  R.scTier = R.scN === 0 ? 0 : R.scPct <= 30 ? 1 : R.scPct <= 60 ? 2 : 3;
   return R;
 }
 
@@ -459,9 +692,9 @@ function bars(items, max, colorFn, imgFn) {
      <div class="bar"><i style="--w:${Math.max(3, v / max * 100)}%;--c:${colorFn(i)};transition-delay:${i * 90}ms"></i></div>
      <em>${fmt(v)}</em></div>`).join('') + `</div>`;
 }
-function cols(vals, labels, color) {
+function cols(vals, labels, color, dense) {
   const max = Math.max(1, ...vals), top = vals.indexOf(Math.max(...vals));
-  return `<div class="cols">` + vals.map((v, i) =>
+  return `<div class="cols${dense ? ' dense' : ''}">` + vals.map((v, i) =>
     `<div class="c ${i === top && v ? 'top' : ''}" style="--c:${color}"><b>${v || ''}</b><i style="--h:${v / max * 78}%;--i:${i}"></i><span>${labels[i]}</span></div>`).join('') + `</div>`;
 }
 function donut(entries) {
@@ -487,7 +720,7 @@ function lineChart(ach) {
     <path class="area" d="${d} L600 190 L0 190 Z"/>
     <path class="line" pathLength="1" d="${d}"/>
     <text x="4" y="14" fill="#a99fd3" font-size="12">${fmt(max)}</text>
-    <text x="4" y="198" fill="#a99fd3" font-size="11">янв</text><text x="572" y="198" fill="#a99fd3" font-size="11">дек</text></svg>`;
+    <text x="4" y="198" fill="#a99fd3" font-size="11">${MONTHS_L[LANG][0]}</text><text x="572" y="198" fill="#a99fd3" font-size="11">${MONTHS_L[LANG][11]}</text></svg>`;
 }
 function calendar(R) {
   const y = S.year, first = new Date(y, 0, 1), off = (first.getDay() + 6) % 7;
@@ -497,101 +730,237 @@ function calendar(R) {
   for (let i = 0; i < Math.round(N); i++) {
     const d = new Date(y, 0, 1 + i), v = R.days.get(d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate()) || 0;
     const l = !v ? '' : v <= 2 ? 'l1' : v <= 5 ? 'l2' : v <= 12 ? 'l3' : 'l4';
-    h += `<i class="${l}" style="--k:${Math.floor((i + off) / 7)}" title="${d.toLocaleDateString('ru')}: ${v}"></i>`;
+    h += `<i class="${l}" style="--k:${Math.floor((i + off) / 7)}" title="${d.toLocaleDateString(LANG === 'ru' ? 'ru' : 'en-GB')}: ${v}"></i>`;
   }
   return `<div class="cal">${h}</div>`;
 }
 const imgIcon = p => p ? MEDIA + p : '';
 
-function render(prof, ach, games, awards, friends) {
+function render(prof, ach, games, awards, friends, quiet) {
   const out = $('#out');
   if (!ach.length) {
-    out.innerHTML = `<section class="blk"><div class="panel rv"><h2>Пусто</h2><p class="sub">У ${esc(prof.User)} нет ачивок за ${S.year} год. Выбери другой год.</p></div></section>`;
+    out.innerHTML = `<section class="blk"><div class="panel rv"><h2>${tr('empty')}</h2><p class="sub">${tr('emptyT', {n: esc(prof.User), y: S.year})}</p></div></section>`;
     observe(); return;
   }
   const R = analyze(ach, games, awards);
   const isBoss = prof.User.toLowerCase() === CFG.boss;
   const own = prof.User.toLowerCase() === S.me.toLowerCase();
   const avatar = prof.UserPic ? MEDIA + prof.UserPic : '';
-  const dayStr = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m, d).toLocaleDateString('ru', {day: 'numeric', month: 'long'}); };
+  const loc = LANG === 'ru' ? 'ru' : 'en-GB';
+  const dayStr = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m, d).toLocaleDateString(loc, {day: 'numeric', month: 'long'}); };
+  const fd = v => v < 5400 ? Math.max(1, Math.round(v / 60)) + ' ' + tr('min') : (v / 3600).toFixed(1).replace('.0', '') + ' ' + tr('hr');
+  const vor = R.vor.flagged
+    ? `<div class="vhead"><span class="stamp">${tr('stampCheat')}</span></div>
+       <h3>${tr('flagT')}</h3>
+       <p>${tr('flagP', {n: esc(prof.User), c: R.vor.fast.length})}</p>
+       <ul class="mini">${R.vor.fast.slice(0, 3).map(f => `<li>${tr('flagItem', {t: esc(cleanTitle(f.title)), u: fd(f.user), m: fd(f.med)})}</li>`).join('')}</ul>`
+    : `<div class="vhead"><span class="stamp ok">${tr('cleanStamp')}</span></div>
+       <h3>${tr('cleanT')}</h3>
+       <p>${R.vor.fast.length ? tr('cleanFast', {n: R.vor.fast.length}) : tr('cleanSteady')}</p>`;
 
-  // --- вердикты ---
-  const vor = R.burst.flagged
-    ? `<span class="stamp">ВОР 95</span>
-       <h3>Метка поставлена</h3>
-       <p>${R.burst.n} ачивок за ${R.burst.min} мин в «${esc(cleanTitle(R.burst.game))}», ${new Date(R.burst.at).toLocaleDateString('ru', {day: 'numeric', month: 'long'})}. Так быстро собирают либо очень хорошо знающие игру, либо вор 95.</p>
-       <p class="mini">Порог: ${CFG.burstCount}+ ачивок за ${CFG.burstWindowMin} минут. Это шутка, не обвинение.</p>`
-    : `<span class="stamp ok">ЧИСТО</span>
-       <h3>Метки ВОР 95 нет</h3>
-       <p>Самый быстрый рывок: ${R.burst.n} ачивок за ${CFG.burstWindowMin} минут. До метки не дотянул (нужно ${CFG.burstCount}).</p>`;
-
-  let hbBlock;
   const hbList = R.hb.slice(0, 3).map(g => `<li>${esc(cleanTitle(g.title))}: ${g.n}</li>`).join('');
-  if (isBoss) hbBlock = `<div class="fang">🎮</div><h3>Стиль игр bestrigyn</h3>
-      <p>Это аккаунт самого bestrigyn. Хомбрю тут не болезнь, а стиль: ${R.hb.length} игр и ${fmt(R.hbAch)} ачивок (${Math.round(R.hbShare * 100)}%).</p><ul class="mini">${hbList}</ul>`;
-  else if (R.bitten) hbBlock = `<div class="fang">🧛</div><h3>${own ? 'Тебя' : esc(prof.User) + ' —'} укусил bestrigyn</h3>
-      <p>Хомбрю-игр: ${R.hb.length}, ачивок оттуда: ${fmt(R.hbAch)} (${Math.round(R.hbShare * 100)}% от всех). Заражение зашло глубоко.</p><ul class="mini">${hbList}</ul>`;
-  else hbBlock = `<div class="fang">🛡️</div><h3>Иммунитет к bestrigyn</h3>
-      <p>Хомбрю-игр: ${R.hb.length}. Для укуса нужно ${CFG.homebrewGames}+ игр или ${Math.round(CFG.homebrewShare * 100)}% ачивок. Пока держишься.</p>`;
+  const hbV = {g: R.hb.length, a: fmt(R.hbAch), p: Math.round(R.hbShare * 100)};
+  let hbBlock;
+  if (isBoss) hbBlock = `<div class="vhead"><div class="fang">🎮</div></div><h3>${tr('hbBoss')}</h3><p>${tr('hbBossP', hbV)}</p><ul class="mini">${hbList}</ul>`;
+  else if (R.bitten) hbBlock = `<div class="vhead"><div class="fang">${LANG === 'ru' ? '🧛' : '🎮'}</div></div><h3>${own ? tr('hbOwn') : tr('hbOther', {n: esc(prof.User)})}</h3><p>${tr('hbBiteP', hbV)}</p><ul class="mini">${hbList}</ul>`;
+  else hbBlock = `<div class="vhead"><div class="fang">🛡️</div></div><h3>${tr('hbNone')}</h3><p>${tr('hbNoneP', hbV)}</p>`;
+
+  const scPct = R.scPct < 1 && R.scN ? '<1' : Math.round(R.scPct);
+  const scBlock = `<div class="vhead"><div class="fang">${['💪', '🔧', '🤔', '🛋️'][R.scTier]}</div></div><h3>${tr('sc' + R.scTier)}</h3>
+      <p>${R.scTier === 0 ? tr('sc0P') : (R.scTier === 2 ? tr('sc2sub') : '') + tr('scP', {p: scPct, n: R.scN, t: R.total})}</p>`;
 
   const friendsBlock = friends
-    ? `<div class="big"><div class="panel"><b data-count="${friends.following}">0</b><span>на кого подписан</span></div>
-       ${friends.followers !== null ? `<div class="panel"><b data-count="${friends.followers}">0</b><span>подписчиков</span></div>` : ''}
-       <div class="panel"><b data-count="${friends.mutual}">0</b><span>взаимных друзей</span></div></div>`
-    : `<div class="note">Друзей RA показывает только владельцу ключа. Чтобы увидеть эту часть, смотри итоги по своему нику.</div>`;
+    ? `<div class="big"><div class="panel"><b data-count="${friends.following}">0</b><span>${tr('fol')}</span></div>
+       ${friends.followers !== null ? `<div class="panel"><b data-count="${friends.followers}">0</b><span>${tr('fers')}</span></div>` : ''}
+       <div class="panel"><b data-count="${friends.mutual}">0</b><span>${tr('mut')}</span></div></div>`
+    : '';
 
+  const vSub = tr('vSub');
   out.innerHTML = `
   <section class="blk rv"><div class="panel who">
     ${avatar ? `<img src="${avatar}" alt="">` : ''}
-    <div><h2>${esc(prof.User)}</h2><span>на RA с ${esc(String(prof.MemberSince || '').slice(0, 10))}</span><br>
-      <span class="tag">${esc(R.chrono[0])}</span><span class="tag">${R.activeDays} дней с ачивками</span><span class="tag">серия ${R.streak} дн.</span>
-      <p class="hint" style="margin-top:8px">${esc(R.chrono[1])}</p></div></div>
+    <div><h2>${esc(prof.User)}</h2><span>${tr('since', {d: esc(String(prof.MemberSince || '').slice(0, 10))})}</span><br>
+      <span class="tag">${tr('ch_' + R.chrono)}</span><span class="tag">${tr('tagDays', {n: R.activeDays})}</span><span class="tag">${tr('tagStreak', {n: R.streak})}</span>
+      <p class="hint" style="margin-top:8px">${tr('chd_' + R.chrono)}</p></div></div>
     <div class="big">
-      <div class="panel"><b data-count="${R.total}">0</b><span>ачивок за ${S.year}</span></div>
-      <div class="panel"><b data-count="${R.pts}">0</b><span>очков (hardcore ${Math.round(R.hc / R.total * 100)}%)</span></div>
-      <div class="panel"><b data-count="${games.length}">0</b><span>игр тронуто</span></div>
-      <div class="panel"><b data-count="${R.true}">0</b><span>true points</span></div>
-      <div class="panel"><b data-count="${R.mastered + R.beaten}">0</b><span>${R.mastered} мастерств и ${R.beaten} прохождений</span></div>
+      <div class="panel"><b data-count="${R.total}">0</b><span>${tr('statAch', {y: S.year})}</span></div>
+      <div class="panel"><b data-count="${R.pts}">0</b><span>${tr('statPts', {p: Math.round(R.hc / R.total * 100)})}</span></div>
+      <div class="panel"><b data-count="${games.length}">0</b><span>${tr('statGames')}</span></div>
+      <div class="panel"><b data-count="${R.true}">0</b><span>${tr('statTrue')}</span></div>
+      <div class="panel"><b data-count="${R.mastered + R.beaten}">0</b><span>${tr('statMast', {m: R.mastered, b: R.beaten})}</span></div>
     </div></section>
 
-  <section class="blk rv"><h2>Вердикты</h2><p class="sub">Два главных локальных мема года.</p>
-    <div class="verd"><div class="panel">${vor}</div><div class="panel">${hbBlock}</div></div></section>
+  <section class="blk rv"><h2>${tr('vTitle')}</h2>${vSub ? `<p class="sub">${vSub}</p>` : ''}
+    <div class="verd"><div class="panel">${vor}</div><div class="panel">${hbBlock}</div><div class="panel">${scBlock}</div></div></section>
 
-  <section class="blk rv"><h2>Как шёл год</h2><p class="sub">Ачивки нарастающим итогом и по месяцам.</p>
+  <section class="blk rv"><h2>${tr('yearT')}</h2><p class="sub">${tr('yearSub')}</p>
     <div class="panel">${lineChart(ach)}</div>
-    <div class="panel" style="margin-top:20px">${cols(R.months, MONTHS, 'var(--pink)')}</div></section>
+    <div class="panel" style="margin-top:20px">${cols(R.months, MONTHS_L[LANG], 'var(--pink)')}</div></section>
 
-  <section class="blk rv"><h2>Календарь</h2><p class="sub">Каждая клетка — день. Чем ярче, тем больше ачивок.</p>
+  <section class="blk rv"><h2>${tr('calT')}</h2><p class="sub">${tr('calSub')}</p>
     <div class="panel">${calendar(R)}
-    <div class="facts"><div><b>${dayStr(R.bestDay[0])}</b>самый жирный день: ${R.bestDay[1]}</div>
-    <div><b>${R.streak} дн.</b>самая длинная серия</div><div><b>${R.activeDays}</b>дней с ачивками</div></div></div></section>
+    <div class="facts"><div><b>${dayStr(R.bestDay[0])}</b>${tr('factBest', {n: R.bestDay[1]})}</div>
+    <div><b>${R.streak} ${tr('dShort')}</b>${tr('factStreak')}</div><div><b>${R.activeDays}</b>${tr('factDays')}</div></div></div></section>
 
-  <section class="blk rv"><h2>Когда ты играешь</h2><p class="sub">Время по часам твоего браузера.</p>
-    <div class="two"><div class="panel">${cols(R.hours, R.hours.map((_, i) => i % 3 === 0 ? i : ''), 'var(--teal)')}</div>
-    <div class="panel">${cols(R.wd, DAYS, 'var(--blue)')}</div></div></section>
+  <section class="blk rv"><h2>${tr('whenT')}</h2>
+    <div class="two"><div class="panel">${cols(R.hours, R.hours.map((_, i) => i % 3 === 0 ? i : ''), 'var(--teal)', true)}</div>
+    <div class="panel">${cols(R.wd, DAYS_L[LANG], 'var(--blue)')}</div></div></section>
 
-  <section class="blk rv"><h2>Консоли и жанры</h2><p class="sub">Где сидишь и во что играешь.</p>
+  <section class="blk rv"><h2>${tr('conT')}</h2><p class="sub">${tr('conSub')}</p>
     <div class="two"><div class="panel">${donut(R.con.slice(0, 7))}</div>
     <div class="panel">${bars(R.gen.slice(0, 8).map(([n, v]) => [n, v]), R.gen[0][1], i => COLORS[i % COLORS.length])}</div></div></section>
 
-  <section class="blk rv"><h2>Любимые игры</h2><p class="sub">Больше всего ачивок за год.</p>
+  <section class="blk rv"><h2>${tr('favT')}</h2><p class="sub">${tr('favSub')}</p>
     <div class="panel">${bars(R.topGames.map(g => [cleanTitle(g.title), g.n]), R.topGames[0].n, i => COLORS[i % COLORS.length], i => `<img src="${imgIcon(R.topGames[i].icon)}" alt="">`)}</div></section>
 
-  <section class="blk rv"><h2>Самые редкие</h2><p class="sub">Ачивки, за которые дали больше всего true points относительно очков.</p>
-    <div class="panel rare">${R.rare.map(({a}) => `<div class="it"><img src="${MEDIA}${a.BadgeURL}" alt=""><div><b>${esc(a.Title)}</b><small>${esc(cleanTitle(a.GameTitle))}</small><small>${esc(a.Description)}</small></div></div>`).join('') || '<span class="hint">Редких не нашлось.</span>'}</div></section>
+  <section class="blk rv"><h2>${tr('rareT')}</h2><p class="sub">${tr('rareSub')}</p>
+    <div class="panel rare">${R.rare.map(({a}) => `<div class="it"><img src="${MEDIA}${a.BadgeURL}" alt=""><div><b>${esc(a.Title)}</b><small>${esc(cleanTitle(a.GameTitle))}</small><small>${esc(a.Description)}</small></div></div>`).join('') || `<span class="hint">${tr('noRare')}</span>`}</div></section>
 
-  <section class="blk rv"><h2>Друзья</h2><p class="sub">Подписки на RA.</p>${friendsBlock}
-    <div class="note">API RetroAchievements не отдаёт даты добавления друзей и список заблокированных, поэтому «кого добавил за год» и «кого отправил в блок» показать нельзя.</div></section>
+  ${friends ? `<section class="blk rv"><h2>${tr('frT')}</h2><p class="sub">${tr('frSub')}</p>${friendsBlock}</section>` : ''}
 
-  <section class="blk rv"><div class="panel"><h2 style="font-family:var(--px);font-size:14px;line-height:1.6">Поделиться</h2>
-    <p class="sub" style="margin-top:8px">Ссылка на итоги этого игрока (ключ в неё не попадает). Тот, кто откроет её, введёт свой ключ.</p>
-    <p><a id="share" href="#"></a></p></div></section>`;
+  <section class="blk rv"><h2>${tr('cardT')}</h2>
+    <div class="cardwrap"><canvas id="card" width="1080" height="1920"></canvas>
+    <div class="btns"><button class="btn" id="shareBtn">${tr('share')}</button><button class="btn alt" id="saveBtn">${tr('save')}</button></div><p><a id="again" href="#">${tr('again')}</a></p></div></section>`;
 
-  const shareUrl = `${location.origin}${location.pathname}?u=${encodeURIComponent(prof.User)}&y=${S.year}`;
-  const sh = $('#share'); sh.textContent = shareUrl; sh.href = shareUrl;
+  S.card = {R, prof, games, isBoss};
+  fitBig();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBig);
+  drawCard();
+  $('#saveBtn').onclick = () => exportCard(false);
+  $('#shareBtn').onclick = () => exportCard(true);
   observe();
-  celebrate(R, prof, isBoss);
-  window.scrollTo({top: out.offsetTop - 20, behavior: reduce ? 'auto' : 'smooth'});
+  $('#goBtn').style.display = 'none';
+  $('#again').onclick = e => { e.preventDefault(); $('#goBtn').style.display = ''; window.scrollTo({top: 0, behavior: 'smooth'}); $('#me').focus(); };
+  if (!quiet) {
+    celebrate(R, prof, isBoss);
+    window.scrollTo({top: out.offsetTop - 20, behavior: reduce ? 'auto' : 'smooth'});
+  }
+}
+
+
+function fitBig() {
+  document.querySelectorAll('.big b[data-count]').forEach(b => {
+    const keep = b.textContent; b.textContent = fmt(b.dataset.count);
+    let f = 30; b.style.fontSize = f + 'px';
+    while (b.scrollWidth > b.clientWidth && f > 11) { f--; b.style.fontSize = f + 'px'; }
+    b.textContent = keep;
+  });
+}
+
+/* ====================== карточка-картинка ====================== */
+function loadImg(src) {
+  if (!src) return Promise.resolve(null);
+  const tryLoad = u => new Promise(res => {
+    const i = new Image(); i.crossOrigin = 'anonymous';
+    const t = setTimeout(() => res(null), 6000);
+    i.onload = () => { clearTimeout(t); res(i); };
+    i.onerror = () => { clearTimeout(t); res(null); };
+    i.src = u;
+  });
+  return tryLoad(src).then(i => {
+    const base = (S.custom || '').replace(/\/+$/, '');
+    return i || (base ? tryLoad(base + '/?url=' + encodeURIComponent(src)) : null);
+  });
+}
+async function drawCard() {
+  const {R, prof, games, isBoss} = S.card;
+  const c = $('#card'), x = c.getContext('2d');
+  c.width = 1080; c.height = 1920;
+  try { await Promise.all([document.fonts.load('900 40px Nunito'), document.fonts.load('40px "Press Start 2P"')]); } catch (e) {}
+  const UI = 'Nunito, system-ui, sans-serif', PX = '"Press Start 2P", monospace';
+  const rr = (X, Y, W, H, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); };
+  const tile = (X, Y, W, H, col) => { x.fillStyle = '#000'; x.fillRect(X + 10, Y + 10, W, H); x.fillStyle = col; x.fillRect(X, Y, W, H); x.strokeStyle = '#000'; x.lineWidth = 6; x.strokeRect(X + 3, Y + 3, W - 6, H - 6); };
+  const pill = (txt, X, Y, col = '#fff', tc = '#1a1230', fs = 34) => {
+    x.font = `900 ${fs}px ${UI}`; const w = x.measureText(txt).width + 56, h = fs + 30;
+    x.fillStyle = col; rr(X, Y, w, h, h / 2); x.fill(); x.fillStyle = tc; x.textBaseline = 'middle'; x.fillText(txt, X + 28, Y + h / 2 + 2); return w;
+  };
+  const big = (txt, X, Y, W, H, col) => {
+    let fs = 190; do { x.font = `900 ${fs}px ${UI}`; fs -= 6; } while (x.measureText(txt).width > W - 60 && fs > 50);
+    x.fillStyle = col; x.textBaseline = 'alphabetic'; x.fillText(txt, X + 30, Y + H - 36);
+  };
+  const cut = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
+
+  // фон
+  const g = x.createLinearGradient(0, 0, 0, 1920);
+  g.addColorStop(0, '#6c8cff'); g.addColorStop(.5, '#c78bff'); g.addColorStop(1, '#ff4f8b');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 70; i++) { x.globalAlpha = .22; x.fillStyle = '#fff'; const sz = 8 + Math.floor(rnd() * 3) * 8; x.fillRect(Math.floor(rnd() * 1080), Math.floor(rnd() * 1920), sz, sz); }
+  x.globalAlpha = 1;
+
+  const top = R.topGames.slice(0, 4);
+  const [avatar, ...icons] = await Promise.all([loadImg(prof.UserPic ? MEDIA + prof.UserPic : ''), ...top.map(g2 => loadImg(g2.icon ? MEDIA + g2.icon : ''))]);
+
+  // шапка
+  pill(tr('cardYear', {y: S.year}), 60, 60, '#ffc94a');
+  x.font = `900 34px ${UI}`;
+  const nick = cut(prof.User, 16), nw = x.measureText(nick).width + 28 + 56 + 14 + 28;
+  const NX = 1080 - 60 - nw;
+  x.fillStyle = '#fff'; rr(NX, 60, nw, 64, 32); x.fill();
+  if (avatar) { x.save(); rr(NX + 8, 68, 48, 48, 8); x.clip(); x.imageSmoothingEnabled = false; x.drawImage(avatar, NX + 8, 68, 48, 48); x.restore(); }
+  else { x.fillStyle = '#ff4f8b'; rr(NX + 8, 68, 48, 48, 8); x.fill(); }
+  x.fillStyle = '#1a1230'; x.textBaseline = 'middle'; x.font = `900 34px ${UI}`; x.fillText(nick, NX + 70, 94);
+
+  // любимые игры
+  tile(60, 170, 960, 430, '#3fe0c5');
+  pill(tr('cardFav'), 90, 200);
+  const n = Math.max(1, top.length), cell = 960 / n, isz = Math.min(190, cell - 40);
+  top.forEach((gm, i) => {
+    const cx = 60 + cell * i + cell / 2, ix = cx - isz / 2, iy = 290;
+    x.fillStyle = '#000'; x.fillRect(ix + 6, iy + 6, isz, isz);
+    if (icons[i]) { x.imageSmoothingEnabled = false; x.drawImage(icons[i], ix, iy, isz, isz); }
+    else { x.fillStyle = '#1a1230'; x.fillRect(ix, iy, isz, isz); x.fillStyle = '#ffc94a'; x.font = `${Math.round(isz / 3)}px ${PX}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(cleanTitle(gm.title).charAt(0).toUpperCase(), cx, iy + isz / 2); x.textAlign = 'left'; }
+    x.strokeStyle = '#000'; x.lineWidth = 5; x.strokeRect(ix, iy, isz, isz);
+    x.textAlign = 'center'; x.fillStyle = '#1a1230'; x.textBaseline = 'alphabetic';
+    x.font = `900 ${n > 3 ? 26 : 30}px ${UI}`; x.fillText(cut(cleanTitle(gm.title), n > 3 ? 12 : 15), cx, iy + isz + 46);
+    x.font = `700 26px ${UI}`; x.fillText(tr('cardN', {n: fmt(gm.n)}), cx, iy + isz + 80);
+    x.textAlign = 'left';
+  });
+
+  // цифры
+  const stat = (label, val, X, Y, col, lc) => { tile(X, Y, 465, 330, col); pill(label, X + 24, Y + 24, '#fff', '#1a1230', 30); big(fmt(val), X, Y, 465, 330, lc); };
+  stat(tr('cardAch'), R.total, 60, 640, '#ffc94a', '#1a1230');
+  stat(tr('cardPts'), R.pts, 555, 640, '#ff4f8b', '#fff');
+  stat(tr('cardGames'), games.length, 60, 1000, '#6c8cff', '#fff');
+  stat(tr('cardMast'), R.mastered + R.beaten, 555, 1000, '#7be86a', '#1a1230');
+
+  // вердикт
+  const fitPx = (txt, maxW, start) => { let f = start; x.font = `${f}px ${PX}`; while (x.measureText(txt).width > maxW && f > 24) { f -= 4; x.font = `${f}px ${PX}`; } };
+  tile(60, 1360, 960, 300, '#1a1230');
+  x.textBaseline = 'middle'; x.textAlign = 'center';
+  if (R.vor.flagged) {
+    x.save(); x.translate(540, 1480); x.rotate(-0.1);
+    const st = tr('stampCheat'); fitPx(st, 440, 84);
+    x.strokeStyle = '#ff4f8b'; x.lineWidth = 12; x.strokeRect(-260, -70, 520, 140);
+    x.fillStyle = '#ff4f8b'; x.fillText(st, 0, 6); x.restore();
+    x.fillStyle = '#fff'; x.font = `800 34px ${UI}`; x.fillText(tr('cardFast', {n: R.vor.fast.length}), 540, 1610);
+  } else if (isBoss) {
+    x.fillStyle = '#ffc94a'; fitPx(tr('cardBoss1'), 880, 44); x.fillText(tr('cardBoss1'), 540, 1470); x.fillStyle = '#fff'; fitPx(tr('cardBoss2'), 880, 44); x.fillText(tr('cardBoss2'), 540, 1550);
+  } else if (R.bitten) {
+    x.fillStyle = '#ff4f8b'; fitPx(tr('cardBite1'), 880, 40); x.fillText(tr('cardBite1'), 540, 1465); x.fillStyle = '#fff'; fitPx(tr('cardBite2'), 880, 40); x.fillText(tr('cardBite2'), 540, 1545);
+  } else {
+    x.fillStyle = '#3fe0c5'; fitPx(tr('cardClean'), 880, 50); x.fillText(tr('cardClean'), 540, 1510);
+  }
+  x.textAlign = 'left';
+
+  // низ
+  x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.font = `900 44px ${UI}`;
+  x.fillText(`${tr('ch_' + R.chrono)} · ${tr('cardStreak', {n: R.streak})}`, 60, 1735);
+  x.font = `800 38px ${UI}`; x.fillText(tr('cardGenre', {g: cut(R.gen[0][0], 28)}), 60, 1790);
+  x.fillStyle = '#ffc94a'; x.font = `900 38px ${UI}`; x.fillText(cut(tr('sc' + R.scTier), 40), 60, 1845);
+  x.fillStyle = '#fff'; x.font = `22px ${PX}`; x.fillText(tr('cardBrand', {y: S.year}), 60, 1895);
+}
+async function exportCard(share) {
+  const c = $('#card'), name = `ra-itogi-${S.card.prof.User}-${S.year}.jpg`;
+  let blob;
+  try { blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('no blob')), 'image/jpeg', .92)); }
+  catch (e) { toast(`<div class="em">⚠️</div><div><small>${tr('failT')}</small><b>${tr('failB')}</b></div>`); return; }
+  const file = new File([blob], name, {type: 'image/jpeg'});
+  if (share && navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], title: 'RA Итоги ' + S.year}); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
 /* ====================== анимации ====================== */
@@ -617,16 +986,17 @@ function countUp(el) {
 }
 function toast(html, ms = 5200) {
   const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html;
-  $('#toasts').appendChild(t);
+  const box = $('#toasts'); while (box.children.length >= 3) box.firstChild.remove();
+  box.appendChild(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, ms);
 }
 function celebrate(R, prof, isBoss) {
   const q = [];
-  q.push(`<div class="em">🏆</div><div><small>Итоги готовы</small><b>${fmt(R.total)} ачивок за ${S.year}</b></div>`);
-  R.rare.slice(0, 2).forEach(({a}) => q.push(`<img src="${MEDIA}${a.BadgeURL}" alt=""><div><small>Редкая находка</small><b>${esc(a.Title)}</b></div>`));
-  if (R.burst.flagged) q.push(`<div class="em">🏴‍☠️</div><div><small>Метка получена</small><b>ВОР 95</b></div>`);
-  if (R.bitten && !isBoss) q.push(`<div class="em">🧛</div><div><small>Укус</small><b>bestrigyn добрался до тебя</b></div>`);
-  if (isBoss) q.push(`<div class="em">👑</div><div><small>Босс на месте</small><b>Стиль игр bestrigyn</b></div>`);
+  q.push(`<div class="em">🏆</div><div><small>${tr('tReady')}</small><b>${tr('tReadyB', {n: fmt(R.total), y: S.year})}</b></div>`);
+  R.rare.slice(0, 2).forEach(({a}) => q.push(`<img src="${MEDIA}${a.BadgeURL}" alt=""><div><small>${tr('tRare')}</small><b>${esc(a.Title)}</b></div>`));
+  if (R.vor.flagged) q.push(`<div class="em">🏴‍☠️</div><div><small>${tr('tFlag')}</small><b>${tr('stampCheat')}</b></div>`);
+  if (R.bitten && !isBoss) q.push(`<div class="em">${LANG === 'ru' ? '🧛' : '🎮'}</div><div><small>${tr('tBite')}</small><b>${tr('tBiteB')}</b></div>`);
+  if (isBoss) q.push(`<div class="em">👑</div><div><small>${tr('tBoss')}</small><b>${tr('tBossB')}</b></div>`);
   if (!reduce) q.forEach((h, i) => setTimeout(() => toast(h), 600 + i * 1100));
   if (!reduce) confetti();
 }
@@ -654,4 +1024,3 @@ function startBg() {
 </script>
 </body>
 </html>
-    
